@@ -98,9 +98,12 @@ class CameraProperties {
 	static var far_z(default, never) = new Property<Float>("far_z");
 
 	/**
-	 * Zoom level when using an orthographic projection.
+	 * User-defined zoom multiplier applied on top of the automatic zoom in Fit and Cover modes.
 	**/
 	static var orthographic_zoom(default, never) = new Property<Float>("orthographic_zoom");
+
+	/** Read-only automatic zoom calculated for Fit or Cover. **/
+	static var orthographic_auto_zoom(default, never) = new Property<Float>("orthographic_auto_zoom");
 
 	/**
 	 * The calculated projection matrix of the camera. (READ ONLY)
@@ -123,6 +126,10 @@ class CameraProperties {
 **/
 @:native("_G.camera")
 extern final class Camera {
+	/** Returns the automatic zoom for Fit or Cover before applying the user multiplier. **/
+	@:native('get_orthographic_auto_zoom')
+	static function getOrthographicAutoZoom(camera:EitherType<HashOrStringOrUrl, Int>):Float;
+
 	/**
 	 * Converts a screen pixel to a world position on the camera's near plane.
 	 * Defaults to the last enabled camera.
@@ -219,7 +226,7 @@ extern final class Camera {
 	@:native('get_orthographic_mode') static function getOrthographicMode(camera:HashOrStringOrUrl):CameraOrthoMode;
 
 	/**
-	 * Returns the orthographic zoom value.
+	 * Returns the user-defined zoom multiplier. Fit and Cover multiply it by the automatic zoom.
 	 *
 	 * @param camera camera id
 	 * @return the orthographic zoom
@@ -296,7 +303,7 @@ extern final class Camera {
 	@:native('set_orthographic_mode') static function setOrthographicMode(camera:HashOrStringOrUrl, mode:CameraOrthoMode):Void;
 
 	/**
-	 * Sets the orthographic zoom value.
+	 * Sets the user-defined zoom multiplier, including in Fit and Cover modes.
 	 *
 	 * @param camera camera id
 	 * @param zoom the orthographic zoom value

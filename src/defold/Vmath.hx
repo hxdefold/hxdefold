@@ -182,7 +182,7 @@ extern final class Vmath {
 	 * @return matrix represented by quaternion
 	**/
 	@:pure
-	@:native('matrix4_from_quat')
+	@:native('matrix4_quat')
 	static function matrix4FromQuat(q:Quaternion):Matrix4;
 
 	/**

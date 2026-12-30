@@ -19,6 +19,9 @@ import defold.types.util.LuaArray;
 **/
 @:native("_G.resource")
 extern final class Resource {
+	/** Releases the collection reference to a runtime-created resource. **/
+	static function release(path:HashOrString):Void;
+
 	/**
 	 * Constructor-like function with two purposes:
 	 *
@@ -134,10 +137,10 @@ extern final class Resource {
 	 *
 	 * @param path The path to the resource
 	 * @param options A table containing info about how to create the buffer
-	 * @return The resource buffer
+	 * @return The resource path hash
 	**/
 	@:native('create_buffer')
-	static function createBuffer(path:HashOrString, options:ResourceCreateBufferOptions):Buffer;
+	static function createBuffer(path:String, options:ResourceCreateBufferOptions):Hash;
 
 	/**
 	 * Creates a sound data resource.
@@ -178,7 +181,7 @@ extern final class Resource {
 	 * @param table options about how to set the buffer
 	**/
 	@:native('set_buffer')
-	static function setBuffer(path:HashOrString, buffer:Buffer, table:ResourceSetBufferOptions):Void;
+	static function setBuffer(path:HashOrString, buffer:Buffer, ?table:ResourceSetBufferOptions):Void;
 
 	/**
 	 * Gets the text metrics from a font.
@@ -248,10 +251,10 @@ extern final class Resource {
 	 *
 	 * @param path The path to the resource
 	 * @param table A table containing info about how to create the texture
-	 * @return A texture resource handle
+	 * @return The texture resource path hash
 	**/
 	@:native('create_texture')
-	static function createTexture(path:String, table:ResourceCreateTextureInfo):TextureResourceHandle;
+	static function createTexture(path:String, table:ResourceCreateTextureInfo):Hash;
 
 	/**
 	 * This function creates a new texture resource that can be used in the same way as any texture created during build time.
@@ -266,16 +269,17 @@ extern final class Resource {
 	 * @return A tuple containing the hash to the resource and the request ID
 	**/
 	static inline function createTextureAsync(path:String, table:ResourceCreateTextureInfo,
-			?callback:(CreateTextureRequestId, TextureResourceHandle) -> Void):CreateTextureAsyncResult {
-		return createTextureAsync_(path, table, callback != null ? (self, request_id, resource) -> {
+			?callback:(CreateTextureRequestId, {path:Hash}) -> Void):CreateTextureAsyncResult {
+		var result = createTextureAsync_(path, table, callback != null ? (self, request_id, resource) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
 			callback(request_id, resource);
 			untyped __lua__('_G._hxdefold_self_ = nil');
 		} : null);
+		return {path: result.path, request_id: result.request_id};
 	}
 
 	@:native('create_texture_async') private static function createTextureAsync_(path:String, table:ResourceCreateTextureInfo,
-		?callback:(Any, CreateTextureRequestId, TextureResourceHandle) -> Void):CreateTextureAsyncResult;
+		?callback:(Any, CreateTextureRequestId, {path:Hash}) -> Void):CreateTextureAsyncValues;
 }
 
 /** *
@@ -340,6 +344,9 @@ typedef ResourceSetTextureInfo = {
  * Texture info returned by the `Resource.get_texture_info` method.
 **/
 typedef ResourceTextureInfo = {
+	/** Resource path hash, when the texture is resource-backed. **/
+	var ?path:Hash;
+
 	/**
 	 * The opaque handle to the texture resource
 	**/
@@ -421,18 +428,7 @@ typedef ResourceRenderTargetAttachmentInfo = {
 	var handle:TextureResourceHandle;
 }
 
-/** *
- * Render target attachment buffer types.
-**/
-@:native("_G.resource")
-extern enum abstract ResourceRenderTargetBufferType({}) {
-	@:native('BUFFER_TYPE_COLOR0') var Color0;
-	@:native('BUFFER_TYPE_COLOR1') var Color1;
-	@:native('BUFFER_TYPE_COLOR2') var Color2;
-	@:native('BUFFER_TYPE_COLOR3') var Color3;
-	@:native('BUFFER_TYPE_DEPTH') var Depth;
-	@:native('BUFFER_TYPE_STENCIL') var Stencil;
-}
+typedef ResourceRenderTargetBufferType = Graphics.GraphicsBufferType;
 
 /** *
  * Atlas info used by the `Resource.create_atlas` method.
@@ -582,201 +578,9 @@ typedef ResourceTextMetrics = {
 	var max_descent:Float;
 }
 
-/** *
- * Resource type used in `ResourceTextureInfo.type` field.
-**/
-@:native("_G.resource")
-extern enum abstract ResourceTextureType(Int) {
-	/**
-	 * 2D texture type.
-	**/
-	@:native('TEXTURE_TYPE_2D')
-	var Type2D;
-
-	/**
-	 * Cube map texture type
-	**/
-	@:native('TEXTURE_TYPE_CUBE_MAP')
-	var TypeCubeMap;
-
-	/**
-	 * 2D Array texture type
-	**/
-	@:native('TEXTURE_TYPE_2D_ARRAY')
-	var TypeArray2D;
-}
-
-/** *
- * Resource format used in `ResourceTextureInfo.format` field.
- *
- * Note that the device running your game might not support all of these features, and the constants will only be exposed if it does.
- *
- * On the Haxe side, use the `isAvailable()` method on the enum to check if a format is supported.
-**/
-@:native("_G.resource")
-extern enum abstract ResourceTextureFormat(Null<Int>) {
-	/**
-	 * Luminance type texture format.
-	**/
-	@:native('TEXTURE_FORMAT_LUMINANCE')
-	var Luminance;
-
-	/**
-	 * RGB type texture format.
-	**/
-	@:native('TEXTURE_FORMAT_RGB')
-	var Rgb;
-
-	/**
-	 * RGBA type texture format.
-	**/
-	@:native('TEXTURE_FORMAT_RGBA')
-	var Rgba;
-
-	/**
-	 * RGB_PVRTC_2BPPV1 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGB_PVRTC_2BPPV1')
-	var RgbPvrtc2BPPv1;
-
-	/**
-	 * RGB_PVRTC_4BPPV1 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGB_PVRTC_4BPPV1')
-	var RgbPvrtc4BPPv1;
-
-	/**
-	 * RGBA_PVRTC_2BPPV1 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA_PVRTC_2BPPV1')
-	var RgbaPvrtc2BPPv1;
-
-	/**
-	 * RGBA_PVRTC_4BPPV1 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA_PVRTC_4BPPV1')
-	var RgbaPvrtc4BPPv1;
-
-	/**
-	 * RGB_ETC1 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGB_ETC1')
-	var RgbEtc1;
-
-	/**
-	 * RGBA_ETC2 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA_ETC2')
-	var RgbEtc2;
-
-	/**
-	 * RGBA_ASTC_4x4 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA_ASTC_4x4')
-	var RgbaAstc4x4;
-
-	/**
-	 * RGB_BC1 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGB_BC1')
-	var RgbBc1;
-
-	/**
-	 * RGBA_BC3 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA_BC3')
-	var RgbaBc3;
-
-	/**
-	 * R_BC4 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_R_BC4')
-	var RBC4;
-
-	/**
-	 * RG_BC5 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RG_BC5')
-	var RgBC5;
-
-	/**
-	 * RGBA_BC7 type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA_BC7')
-	var RgbaBC7;
-
-	/**
-	 * RGB16F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGB16F')
-	var Rgb16f;
-
-	/**
-	 * RGB32F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGB32F')
-	var Rgb32f;
-
-	/**
-	 * RGBA16F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA16F')
-	var Rgba16f;
-
-	/**
-	 * RGBA32F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RGBA32F')
-	var Rgba32f;
-
-	/**
-	 * R16F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_R16F')
-	var R16f;
-
-	/**
-	 * RG16F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RG16F')
-	var Rg16f;
-
-	/**
-	 * R32F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_R32F')
-	var R32f;
-
-	/**
-	 * RG32F type texture format
-	**/
-	@:native('TEXTURE_FORMAT_RG32F')
-	var Rg32f;
-
-	/**
-	 * Checks if the device running the game supports this format.
-	 *
-	 * @return `true` if the format is available on the device, otherwise `false`
-	**/
-	public inline function isAvailable():Bool {
-		return this != null;
-	}
-}
-
-@:native("_G.resource")
-extern enum abstract ResourceTextureCompressionType({}) {
-	/**
-	 * No compression.
-	**/
-	@:native('COMPRESSION_TYPE_DEFAULT')
-	var Default;
-
-	/**
-	 * Compression with BASIS_UASTC.
-	**/
-	@:native('COMPRESSION_TYPE_BASIS_UASTC')
-	var BasisUastc;
-}
+typedef ResourceTextureType = Graphics.GraphicsTextureType;
+typedef ResourceTextureFormat = Graphics.GraphicsTextureFormat;
+typedef ResourceTextureCompressionType = Graphics.GraphicsCompressionType;
 
 /** *
  * Options used by the `Resource.create_buffer` method.
@@ -858,10 +662,14 @@ typedef ResourceCreateTextureInfo = {
 	var ?flags:Int;
 }
 
+@:multiReturn private extern final class CreateTextureAsyncValues {
+	var path:Hash;
+	var request_id:CreateTextureRequestId;
+}
+
 /** *
  * Return values from createTextureAsync
 **/
-@:multiReturn
 typedef CreateTextureAsyncResult = {
 	var path:Hash;
 	var request_id:CreateTextureRequestId;

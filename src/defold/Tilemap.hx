@@ -76,21 +76,6 @@ extern final class Tilemap {
 	static function resetConstant(url:HashOrStringOrUrl, name:HashOrString):Void;
 
 	/**
-	 * Set a shader constant for a tile map.
-	 *
-	 * The constant must be defined in the material assigned to the tile map.
-	 * Setting a constant through this function will override the value set for that constant in the material.
-	 * The value will be overridden until tilemap.reset_constant is called.
-	 * Which tile map to set a constant for is identified by the URL.
-	 *
-	 * @param url the tile map that should have a constant set
-	 * @param name of the constant
-	 * @param value of the constant
-	**/
-	@:native('set_constant')
-	static function setConstant(url:HashOrStringOrUrl, name:HashOrString, value:Vector4):Void;
-
-	/**
 	 * Set a tile in a tile map.
 	 *
 	 * Replace a tile in a tile map with a new tile.

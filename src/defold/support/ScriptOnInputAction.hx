@@ -5,7 +5,34 @@ import defold.types.util.LuaArray;
 /** *
  * Type of the `action` argument of the `Script.onInput` method.
 **/
-typedef ScriptOnInputAction = {
+@:forward
+abstract ScriptOnInputAction(ScriptOnInputActionData) from ScriptOnInputActionData {
+	public var screenX(get, never):Null<Float>;
+	inline function get_screenX() return this.screen_x;
+
+	public var screenY(get, never):Null<Float>;
+	inline function get_screenY() return this.screen_y;
+
+	public var screenDx(get, never):Null<Float>;
+	inline function get_screenDx() return this.screen_dx;
+
+	public var screenDy(get, never):Null<Float>;
+	inline function get_screenDy() return this.screen_dy;
+
+	public var gamepadName(get, never):Null<String>;
+	inline function get_gamepadName() return this.gamepad_name;
+
+	public var gamepadUnknown(get, never):Null<Bool>;
+	inline function get_gamepadUnknown() return this.gamepad_unknown;
+
+	public var gamepadGuid(get, never):Null<String>;
+	inline function get_gamepadGuid() return this.gamepad_guid;
+
+	public var gamepadGuidInfo(get, never):Null<ScriptOnInputGamepadGuidInfo>;
+	inline function get_gamepadGuidInfo() return this.gamepad_guid_info;
+}
+
+typedef ScriptOnInputActionData = {
 	/**
 	 * The amount of input given by the user.
 	 * This is usually 1 for buttons and 0-1 for analogue inputs.
@@ -45,14 +72,12 @@ typedef ScriptOnInputAction = {
 	/**
 	 * The screen space x value of a pointer device, if present.
 	**/
-	@:native('screen_x')
-	var ?screenX:Float;
+	var ?screen_x:Float;
 
 	/**
 	 * The screen space y value of a pointer device, if present.
 	**/
-	@:native('screen_y')
-	var ?screenY:Float;
+	var ?screen_y:Float;
 
 	/**
 	 * The change in x value of a pointer device, if present.
@@ -67,14 +92,12 @@ typedef ScriptOnInputAction = {
 	/**
 	 * The change in screen space x value of a pointer device, if present.
 	**/
-	@:native('screen_dx')
-	var ?screenDx:Float;
+	var ?screen_dx:Float;
 
 	/**
 	 * The change in screen space y value of a pointer device, if present.
 	**/
-	@:native('screen_dy')
-	var ?screenDy:Float;
+	var ?screen_dy:Float;
 
 	/**
 	 * List of touch input, one element per finger, if present.
@@ -86,25 +109,68 @@ typedef ScriptOnInputAction = {
 	**/
 	var ?gamepad:Int;
 
+	/** Raw gamepad input. **/
+	var ?gamepad_axis:LuaArray<Float>;
+	var ?gamepad_buttons:LuaArray<Int>;
+	var ?gamepad_hats:LuaArray<Int>;
+
+	/** Text input, when present. **/
+	var ?text:String;
+
+	/** Accelerometer readings, when present. **/
+	var ?acc_x:Float;
+	var ?acc_y:Float;
+	var ?acc_z:Float;
+
 	/**
 	 * The name of the gamepad that was connected.
 	 * Available on the `gamepad_connected` input event.
 	**/
-	@:native('gamepad_name')
-	var ?gamepadName:String;
+	var ?gamepad_name:String;
 
 	/**
 	 * Indicates that the connected gamepad is unidentified and will only generate raw input.
 	 * Available on the `gamepad_connected` input event.
 	**/
-	@:native('gamepad_unknown')
-	var ?gamepadUnknown:Bool;
+	var ?gamepad_unknown:Bool;
+
+	/** The 32-character GUID reported on `gamepad_connected`. **/
+	var ?gamepad_guid:String;
+
+	/** Device identification details reported on `gamepad_connected`. **/
+	var ?gamepad_guid_info:ScriptOnInputGamepadGuidInfo;
+}
+
+typedef ScriptOnInputGamepadGuidInfo = {
+	var vendor:Int;
+	var product:Int;
+	var bus:Int;
+	var crc:Int;
+	var version:Int;
 }
 
 /** *
  * Type of the `ScriptOnInputAction.touch` field.
 **/
-typedef ScriptOnInputActionTouch = {
+@:forward
+abstract ScriptOnInputActionTouch(ScriptOnInputActionTouchData) from ScriptOnInputActionTouchData {
+	public var tapCount(get, never):Int;
+	inline function get_tapCount() return this.tap_count;
+
+	public var screenX(get, never):Float;
+	inline function get_screenX() return this.screen_x;
+
+	public var screenY(get, never):Float;
+	inline function get_screenY() return this.screen_y;
+
+	public var screenDx(get, never):Float;
+	inline function get_screenDx() return this.screen_dx;
+
+	public var screenDy(get, never):Float;
+	inline function get_screenDy() return this.screen_dy;
+}
+
+typedef ScriptOnInputActionTouchData = {
 	/**
 	 * A number identifying the touch input during its duration.
 	**/
@@ -123,8 +189,7 @@ typedef ScriptOnInputActionTouch = {
 	/**
 	 * Number of taps, one for single, two for double-tap, etc.
 	**/
-	@:native('tap_count')
-	var tapCount:Int;
+	var tap_count:Int;
 
 	/**
 	 * The x touch location.
@@ -139,14 +204,12 @@ typedef ScriptOnInputActionTouch = {
 	/**
 	 * The screen space x value of a touch.
 	**/
-	@:native('screen_x')
-	var screenX:Float;
+	var screen_x:Float;
 
 	/**
 	 * The screen space y value of a touch.
 	**/
-	@:native('screen_y')
-	var screenY:Float;
+	var screen_y:Float;
 
 	/**
 	 * The change in x value.
@@ -161,30 +224,11 @@ typedef ScriptOnInputActionTouch = {
 	/**
 	 * The change in screen space x value of a touch.
 	**/
-	@:native('screen_dx')
-	var screenDx:Float;
+	var screen_dx:Float;
 
 	/**
 	 * The change in screen space y value of a touch.
 	**/
-	@:native('screen_dy')
-	var screenDy:Float;
+	var screen_dy:Float;
 
-	/**
-	 * Accelerometer x value (if present).
-	**/
-	@:native('acc_x')
-	var accX:Float;
-
-	/**
-	 * Accelerometer y value (if present).
-	**/
-	@:native('acc_y')
-	var accY:Float;
-
-	/**
-	 * Accelerometer z value (if present).
-	**/
-	@:native('acc_z')
-	var accZ:Float;
 }

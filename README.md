@@ -2,7 +2,7 @@
 
 # Haxe support library for the [Defold](https://www.defold.com/) game engine
 
-![Defold API version: 1.12.4](https://img.shields.io/badge/api%20version-1.12.4-orange.svg)
+![Defold API version: 1.13.0](https://img.shields.io/badge/api%20version-1.13.0-orange.svg)
 [![Wiki](https://img.shields.io/badge/docs-wiki-blue)](https://github.com/hxdefold/hxdefold/wiki)
 [![API Reference](https://img.shields.io/badge/docs-API%20reference-brightgreen)](https://hxdefold.github.io/hxdefold/)
 [![haxelib](https://img.shields.io/badge/haxelib-hxdefold-orange)](https://lib.haxe.org/p/hxdefold)
@@ -96,6 +96,7 @@ Note that this is not standard [semver](https://semver.org/), since we might pot
 
 | hxdefold | Haxe | Defold API |
 |:--------:|:----:|:----------:|
+| 2.8.*    | 4.3  | 1.13.0     |
 | 2.7.*    | 4.3  | 1.12.4     |
 | 2.6.*    | 4.3  | 1.12.3     |
 | 2.5.*    | 4.3  | 1.12.2     |

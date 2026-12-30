@@ -11,7 +11,8 @@ import haxe.extern.EitherType;
 extern final class Particlefx
 {
     /**     *
-     * Start playing a particle FX.
+     * Start playing a particle FX. Emitters are subject to frustum culling when
+     * using a frustum with `Render.draw` or an active camera with `Render.setCamera`.
      *
      * Particle FX started this way need to be manually stopped through `Particlefx.stop`.
      * Which particle FX to play is identified by the URL.

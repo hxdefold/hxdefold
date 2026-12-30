@@ -79,13 +79,6 @@ extern final class Render {
 	static function draw(predicate:RenderPredicate, ?options:RenderDrawOptions):Void;
 
 	/**
-	 * Draws all 2d debug graphics (Deprecated).
-	**/
-	@:deprecated("Use `Render.draw_debug3d` to draw visual debug info.")
-	@:native('draw_debug2d')
-	static function drawDebug2d():Void;
-
-	/**
 	 * Draws all 3d debug graphics such as lines drawn with "draw_line" messages and physics visualization.
 	**/
 	@:native('draw_debug3d')
@@ -230,6 +223,15 @@ extern final class Render {
 	@:native('set_blend_func')
 	static function setBlendFunc(sourceFactor:RenderBlendFactor, destinationFactor:RenderBlendFactor):Void;
 
+	/** Sets separate source and destination blend factors for color and alpha. **/
+	@:native('set_blend_func_separate')
+	static function setBlendFuncSeparate(sourceFactorColor:RenderBlendFactor, destinationFactorColor:RenderBlendFactor,
+		sourceFactorAlpha:RenderBlendFactor, destinationFactorAlpha:RenderBlendFactor):Void;
+
+	/** Sets the color and alpha blend equations independently. **/
+	@:native('set_blend_equation_separate')
+	static function setBlendEquationSeparate(equationColor:Graphics.GraphicsBlendEquation, equationAlpha:Graphics.GraphicsBlendEquation):Void;
+
 	/**
 	 * Sets the color mask.
 	 *
@@ -289,7 +291,7 @@ extern final class Render {
 	 * @param options Optional table with behaviour parameters.
 	**/
 	@:native('set_camera')
-	static function setCamera(?camera:HashOrString, ?options:SetCameraOptions):Void;
+	static function setCamera(?camera:HashOrStringOrUrl, ?options:SetCameraOptions):Void;
 
 	/**
 	 * Sets a render target. Subsequent draw operations will be to the
@@ -594,15 +596,7 @@ typedef RenderMessageResize = {
 /** *
  * Render buffer types.
 **/
-@:native("_G.render")
-extern enum abstract RenderBufferType(Int) to Int {
-	@:native('BUFFER_COLOR_BIT')
-	var ColorBit;
-	@:native('BUFFER_DEPTH_BIT')
-	var DepthBit;
-	@:native('BUFFER_STENCIL_BIT')
-	var StencilBit;
-}
+typedef RenderBufferType = Graphics.GraphicsBufferType;
 
 /** *
  * Data for the `RenderMessages.window_resized` message.
@@ -653,67 +647,17 @@ typedef RenderTargetParameters = {
 /** *
  * Type of the `RenderTargetParameters.format` field.
 **/
-@:native("_G.render")
-extern enum abstract RenderFormat({}) {
-	@:native('FORMAT_LUMINANCE')
-	var Luminance;
-	@:native('FORMAT_RGB')
-	var Rgb;
-	@:native('FORMAT_RGBA')
-	var Rgba;
-	@:native('FORMAT_RGB_DXT1')
-	var RgbDxt1;
-	@:native('FORMAT_RGBA_DXT1')
-	var RgbaDxt1;
-	@:native('FORMAT_RGBA_DXT3')
-	var RgbaDxt3;
-	@:native('FORMAT_RGBA_DXT5')
-	var RgbaDxt5;
-	@:native('FORMAT_DEPTH')
-	var Depth;
-	@:native('FORMAT_STENCIL')
-	var Stencil;
-	@:native('FORMAT_RGB32F')
-	var Rgb32f;
-	@:native('FORMAT_RGBA16F')
-	var Rgba16f;
-	@:native('FORMAT_RGBA32F')
-	var Rgba32f;
-	@:native('FORMAT_R16F')
-	var R16f;
-	@:native('FORMAT_RG16F')
-	var Rg16f;
-	@:native('FORMAT_R32F')
-	var R32f;
-	@:native('FORMAT_RG32F')
-	var Rg32f;
-}
+typedef RenderFormat = Graphics.GraphicsTextureFormat;
 
 /** *
  * Type of the `RenderTargetParameters.min_filter` (and `mag_filter`) field.
 **/
-@:native("_G.render")
-extern enum abstract RenderFilter({}) {
-	@:native('FILTER_LINEAR')
-	var Linear;
-	@:native('FILTER_NEAREST')
-	var Nearest;
-}
+typedef RenderFilter = Graphics.GraphicsTextureFilter;
 
 /** *
  * Type of the `RenderTargetParameters.u_wrap` (and `v_wrap`) field.
 **/
-@:native("_G.render")
-extern enum abstract RenderWrap({}) {
-	@:native('WRAP_CLAMP_TO_BORDER')
-	var ClampToBorder;
-	@:native('WRAP_CLAMP_TO_EDGE')
-	var ClampToEdge;
-	@:native('WRAP_MIRRORED_REPEAT')
-	var MirroredRepeat;
-	@:native('WRAP_REPEAT')
-	var Repeat;
-}
+typedef RenderWrap = Graphics.GraphicsTextureWrap;
 
 /** *
  * Type of the `RenderTargetParameters.u_wrap` (and `v_wrap`) field.
@@ -730,21 +674,7 @@ extern enum abstract RenderTargetFlags({}) {
 /** *
  * Rendering states enumeration.
 **/
-@:native("_G.render")
-extern enum abstract RenderState({}) {
-	@:native('STATE_DEPTH_TEST')
-	var DepthTest;
-	@:native('STATE_STENCIL_TEST')
-	var StencilTest;
-	@:native('STATE_BLEND')
-	var Blend;
-	@:native('STATE_ALPHA_TEST')
-	var AlphaTest;
-	@:native('STATE_CULL_FACE')
-	var CullFace;
-	@:native('STATE_POLYGON_OFFSET_FILL')
-	var PolygonOffsetFill;
-}
+typedef RenderState = Graphics.GraphicsState;
 
 /** *
  * Render predicate used in `Render.draw` and created by `Render.predicate`.
@@ -754,98 +684,22 @@ extern final class RenderPredicate {}
 /** *
  * Render blend functions enumeration (see `Render.set_blend_func`).
 **/
-@:native("_G.render")
-extern enum abstract RenderBlendFactor({}) {
-	@:native('BLEND_ZERO')
-	var Zero;
-	@:native('BLEND_ONE')
-	var One;
-	@:native('BLEND_SRC_COLOR')
-	var SrcColor;
-	@:native('BLEND_ONE_MINUS_SRC_COLOR')
-	var OneMinusSrcColor;
-	@:native('BLEND_DST_COLOR')
-	var DstColor;
-	@:native('BLEND_ONE_MINUS_DST_COLOR')
-	var OneMinusDstColor;
-	@:native('BLEND_SRC_ALPHA')
-	var SrcAlpha;
-	@:native('BLEND_ONE_MINUS_SRC_ALPHA')
-	var OneMinusSrcAlpha;
-	@:native('BLEND_DST_ALPHA')
-	var DstAlpha;
-	@:native('BLEND_ONE_MINUS_DST_ALPHA')
-	var OneMinusDstAlpha;
-	@:native('BLEND_SRC_ALPHA_SATURATE')
-	var AlphaSaturate;
-	@:native('BLEND_CONSTANT_COLOR')
-	var ConstantColor;
-	@:native('BLEND_ONE_MINUS_CONSTANT_COLOR')
-	var OneMinusConstantColor;
-	@:native('BLEND_CONSTANT_ALPHA')
-	var ConstantAlpha;
-	@:native('BLEND_ONE_MINUS_CONSTANT_ALPHA')
-	var OneMinusConstantAlpha;
-}
+typedef RenderBlendFactor = Graphics.GraphicsBlendFactor;
 
 /** *
  * Rendering cull face type enumeration (see `Render.set_cull_face`).
 **/
-@:native("_G.render")
-extern enum abstract RenderCullFaceType({}) {
-	@:native('FACE_FRONT')
-	var Front;
-	@:native('FACE_BACK')
-	var Back;
-	@:native('FACE_FRONT_AND_BACK')
-	var FrontAndBack;
-}
+typedef RenderCullFaceType = Graphics.GraphicsFaceType;
 
 /** *
  * Compare functions enumeration (used in `Render.set_depth_func` and `Render.set_stencil_func`).
 **/
-@:native("_G.render")
-extern enum abstract RenderCompareFunc({}) {
-	@:native('COMPARE_FUNC_NEVER')
-	var Never;
-	@:native('COMPARE_FUNC_LESS')
-	var Less;
-	@:native('COMPARE_FUNC_LEQUAL')
-	var LessEqual;
-	@:native('COMPARE_FUNC_GREATER')
-	var Greater;
-	@:native('COMPARE_FUNC_GEQUAL')
-	var GreaterEqual;
-	@:native('COMPARE_FUNC_EQUAL')
-	var Equal;
-	@:native('COMPARE_FUNC_NOTEQUAL')
-	var NotEqual;
-	@:native('COMPARE_FUNC_ALWAYS')
-	var Always;
-}
+typedef RenderCompareFunc = Graphics.GraphicsCompareFunc;
 
 /** *
  * Stencil operations enumeration (see `Render.set_stencil_func`).
 **/
-@:native("_G.render")
-extern enum abstract RenderStencilOp({}) {
-	@:native('STENCIL_OP_KEEP')
-	var Keep;
-	@:native('STENCIL_OP_ZERO')
-	var Zero;
-	@:native('STENCIL_OP_REPLACE')
-	var Replace;
-	@:native('STENCIL_OP_INCR')
-	var Incr;
-	@:native('STENCIL_OP_INCR_WRAP')
-	var IncrWrap;
-	@:native('STENCIL_OP_DECR')
-	var Decr;
-	@:native('STENCIL_OP_DECR_WRAP')
-	var DecrWrap;
-	@:native('STENCIL_OP_INVERT')
-	var Invert;
-}
+typedef RenderStencilOp = Graphics.GraphicsStencilOp;
 
 /** *
  * Frustum planes options (see `Render.draw`).

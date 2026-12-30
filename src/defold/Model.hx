@@ -2,6 +2,7 @@ package defold;
 
 import defold.types.*;
 import defold.Go.GoPlayback;
+import defold.types.util.LuaArray;
 
 /** *
  * Functions and messages for interacting with model components.
@@ -11,6 +12,18 @@ import defold.Go.GoPlayback;
 **/
 @:native("_G.model")
 extern final class Model {
+	/** Returns the current weights of the first mesh with morph targets, or an empty list. **/
+	@:native('get_blend_weights')
+	static function getBlendWeights(url:HashOrStringOrUrl):LuaArray<Float>;
+
+	/**
+	 * Overrides morph target weights on every mesh after animation each frame.
+	 * Extra weights are ignored and missing weights default to zero.
+	 * Omit the list or pass null to clear the override.
+	**/
+	@:native('set_blend_weights')
+	static function setBlendWeights(url:HashOrStringOrUrl, ?weights:LuaArray<Float>):Void;
+
 	/**
 	 * Cancel all animation on a model.
 	 *
@@ -37,7 +50,7 @@ extern final class Model {
 	/**
 	 * Play an animation on a model.
 	 * Once-only playback sends `model_animation_done` unless a callback is supplied.
-	 * Cancelling the animation suppresses completion.
+	 * Cancelling the animation suppresses completion. A completed animation retains its final pose.
 	 *
 	 * @param url the model for which to play the animation
 	 * @param animId id of the animation to play
@@ -68,22 +81,7 @@ extern final class Model {
 	 * @param name of the constant
 	**/
 	@:native('reset_constant')
-	static function resetConstant(url:UrlOrString, name:HashOrString):Void;
-
-	/**
-	 * Set a shader constant for a model component.
-	 *
-	 * The constant must be defined in the material assigned to the model.
-	 * Setting a constant through this function will override the value set for that constant in the material.
-	 * The value will be overridden until model.reset_constant is called.
-	 * Which model to set a constant for is identified by the URL.
-	 *
-	 * @param url the model that should have a constant set
-	 * @param name name of the constant
-	 * @param value value of the constant
-	**/
-	@:native('set_constant')
-	static function setConstant(url:UrlOrString, name:HashOrString, value:Vector4):Void;
+	static function resetConstant(url:HashOrStringOrUrl, name:HashOrString):Void;
 
 	/**
 	 * Enable or disable visibility of a mesh.

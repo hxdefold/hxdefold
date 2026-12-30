@@ -1,14 +1,48 @@
 package defold;
 
-/** *
- * Graphics functions and constants.
- * 
- * Note: Graphics-related constants are exposed here. Existing constants under
- * the render and resource modules may still be present but are deprecated in
- * favor of using this module.
- **/
+import defold.types.util.LuaArray;
+
+/** Graphics functions and constants. **/
 @:native("_G.graphics")
-extern final class Graphics {}
+extern final class Graphics {
+	/** Graphics adapters linked into this engine build. **/
+	@:native('get_engine_adapters')
+	static function getEngineAdapters():LuaArray<String>;
+
+	/** Metadata, limits, features and extensions of the active graphics adapter. **/
+	@:native('get_adapter_info')
+	static function getAdapterInfo():GraphicsAdapterInfo;
+}
+
+typedef GraphicsAdapterInfo = {
+	var family:String;
+	var version_major:Int;
+	var version_minor:Int;
+	var limits:GraphicsLimits;
+	var features:LuaArray<GraphicsContextFeature>;
+	var extensions:LuaArray<String>;
+}
+
+typedef GraphicsLimits = {
+	var max_texture_size_2d:Int;
+	var max_texture_size_3d:Int;
+	var max_texture_size_cube:Int;
+	var max_texture_array_layers:Int;
+	var max_framebuffer_width:Int;
+	var max_framebuffer_height:Int;
+	var max_color_attachments:Int;
+	var max_samplers_per_stage:Int;
+	var max_textures_per_stage:Int;
+	var max_vertex_attributes:Int;
+	var max_vertex_buffers:Int;
+	var max_compute_workgroup_size_x:Int;
+	var max_compute_workgroup_size_y:Int;
+	var max_compute_workgroup_size_z:Int;
+	var max_compute_workgroup_invocations:Int;
+	var max_compute_shared_memory_size:Int;
+	var max_uniform_buffer_range:Int;
+	var max_storage_buffer_range:Int;
+}
 
 /** *
  * Texture formats and related graphics constants moved from render/resource.
@@ -17,6 +51,22 @@ extern final class Graphics {}
  **/
 @:native("_G.graphics")
 extern enum abstract GraphicsTextureFormat(Null<Int>) {
+	@:native('TEXTURE_FORMAT_DEPTH') var Depth;
+	@:native('TEXTURE_FORMAT_STENCIL') var Stencil;
+	@:native('TEXTURE_FORMAT_LUMINANCE_ALPHA') var LuminanceAlpha;
+	@:native('TEXTURE_FORMAT_RGB_16BPP') var Rgb16Bpp;
+	@:native('TEXTURE_FORMAT_RGBA_16BPP') var Rgba16Bpp;
+	@:native('TEXTURE_FORMAT_RGB_PVRTC_2BPPV1') var RgbPvrtc2Bppv1;
+	@:native('TEXTURE_FORMAT_RGB_PVRTC_4BPPV1') var RgbPvrtc4Bppv1;
+	@:native('TEXTURE_FORMAT_RGBA_PVRTC_2BPPV1') var RgbaPvrtc2Bppv1;
+	@:native('TEXTURE_FORMAT_RGBA_PVRTC_4BPPV1') var RgbaPvrtc4Bppv1;
+	@:native('TEXTURE_FORMAT_RGB_ETC1') var RgbEtc1;
+	@:native('TEXTURE_FORMAT_R_ETC2') var REtc2;
+	@:native('TEXTURE_FORMAT_RG_ETC2') var RgEtc2;
+	@:native('TEXTURE_FORMAT_RGBA_ETC2') var RgbaEtc2;
+	@:native('TEXTURE_FORMAT_RGBA32UI') var Rgba32Ui;
+	@:native('TEXTURE_FORMAT_BGRA8U') var Bgra8U;
+	@:native('TEXTURE_FORMAT_R32UI') var R32Ui;
 	@:native('TEXTURE_FORMAT_LUMINANCE') var Luminance;
 	@:native('TEXTURE_FORMAT_RGB') var Rgb;
 	@:native('TEXTURE_FORMAT_RGBA') var Rgba;
@@ -34,6 +84,11 @@ extern enum abstract GraphicsTextureFormat(Null<Int>) {
 	@:native('TEXTURE_FORMAT_RG16F') var Rg16f;
 	@:native('TEXTURE_FORMAT_R32F') var R32f;
 	@:native('TEXTURE_FORMAT_RG32F') var Rg32f;
+
+	/** Whether the active adapter supports this format. **/
+	public inline function isAvailable():Bool {
+		return this != null;
+	}
 }
 
 @:native("_G.graphics")
@@ -108,7 +163,7 @@ extern enum abstract GraphicsState({}) {
 }
 
 @:native("_G.graphics")
-extern enum abstract GraphicsBufferType({}) {
+extern enum abstract GraphicsBufferType(Int) to Int {
 	@:native('BUFFER_TYPE_COLOR0_BIT') var Color0Bit;
 	@:native('BUFFER_TYPE_COLOR1_BIT') var Color1Bit;
 	@:native('BUFFER_TYPE_COLOR2_BIT') var Color2Bit;
@@ -134,4 +189,78 @@ extern enum abstract GraphicsBlendFactor({}) {
 	@:native('BLEND_FACTOR_ONE_MINUS_CONSTANT_COLOR') var OneMinusConstantColor;
 	@:native('BLEND_FACTOR_CONSTANT_ALPHA') var ConstantAlpha;
 	@:native('BLEND_FACTOR_ONE_MINUS_CONSTANT_ALPHA') var OneMinusConstantAlpha;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsBlendEquation(Int) {
+	@:native('BLEND_EQUATION_ADD') var Add;
+	@:native('BLEND_EQUATION_SUBTRACT') var Subtract;
+	@:native('BLEND_EQUATION_REVERSE_SUBTRACT') var ReverseSubtract;
+	@:native('BLEND_EQUATION_MIN') var Min;
+	@:native('BLEND_EQUATION_MAX') var Max;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsContextFeature(Int) {
+	@:native('CONTEXT_FEATURE_MULTI_TARGET_RENDERING') var MultiTargetRendering;
+	@:native('CONTEXT_FEATURE_3D_TEXTURES') var Textures3D;
+	@:native('CONTEXT_FEATURE_TEXTURE_ARRAY') var TextureArray;
+	@:native('CONTEXT_FEATURE_COMPUTE_SHADER') var ComputeShader;
+	@:native('CONTEXT_FEATURE_STORAGE_BUFFER') var StorageBuffer;
+	@:native('CONTEXT_FEATURE_VSYNC') var Vsync;
+	@:native('CONTEXT_FEATURE_INSTANCING') var Instancing;
+	@:native('CONTEXT_FEATURE_ASTC_ARRAY_TEXTURES') var AstcArrayTextures;
+	@:native('CONTEXT_FEATURE_BLEND_EQUATION_MIN_MAX') var BlendEquationMinMax;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsDataType(Int) {
+	@:native('DATA_TYPE_BYTE') var Byte;
+	@:native('DATA_TYPE_UNSIGNED_BYTE') var UnsignedByte;
+	@:native('DATA_TYPE_SHORT') var Short;
+	@:native('DATA_TYPE_UNSIGNED_SHORT') var UnsignedShort;
+	@:native('DATA_TYPE_INT') var Int;
+	@:native('DATA_TYPE_UNSIGNED_INT') var UnsignedInt;
+	@:native('DATA_TYPE_FLOAT') var Float;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsSemanticType(Int) {
+	@:native('SEMANTIC_TYPE_NONE') var None;
+	@:native('SEMANTIC_TYPE_POSITION') var Position;
+	@:native('SEMANTIC_TYPE_TEXCOORD') var Texcoord;
+	@:native('SEMANTIC_TYPE_PAGE_INDEX') var PageIndex;
+	@:native('SEMANTIC_TYPE_COLOR') var Color;
+	@:native('SEMANTIC_TYPE_NORMAL') var Normal;
+	@:native('SEMANTIC_TYPE_TANGENT') var Tangent;
+	@:native('SEMANTIC_TYPE_WORLD_MATRIX') var WorldMatrix;
+	@:native('SEMANTIC_TYPE_NORMAL_MATRIX') var NormalMatrix;
+	@:native('SEMANTIC_TYPE_BONE_WEIGHTS') var BoneWeights;
+	@:native('SEMANTIC_TYPE_BONE_INDICES') var BoneIndices;
+	@:native('SEMANTIC_TYPE_TEXTURE_TRANSFORM_2D') var TextureTransform2D;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsCoordinateSpace(Int) {
+	@:native('COORDINATE_SPACE_DEFAULT') var Default;
+	@:native('COORDINATE_SPACE_WORLD') var World;
+	@:native('COORDINATE_SPACE_LOCAL') var Local;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsTextureUsageFlag(Int) to Int {
+	@:native('TEXTURE_USAGE_FLAG_SAMPLE') var Sample;
+	@:native('TEXTURE_USAGE_FLAG_MEMORYLESS') var Memoryless;
+	@:native('TEXTURE_USAGE_FLAG_STORAGE') var Storage;
+	@:native('TEXTURE_USAGE_FLAG_INPUT') var Input;
+	@:native('TEXTURE_USAGE_FLAG_COLOR') var Color;
+}
+
+@:native("_G.graphics")
+extern enum abstract GraphicsCompressionType(Int) {
+	@:native('COMPRESSION_TYPE_DEFAULT') var Default;
+	@:native('COMPRESSION_TYPE_WEBP') var Webp;
+	@:native('COMPRESSION_TYPE_WEBP_LOSSY') var WebpLossy;
+	@:native('COMPRESSION_TYPE_BASIS_UASTC') var BasisUastc;
+	@:native('COMPRESSION_TYPE_BASIS_ETC1S') var BasisEtc1s;
 }
