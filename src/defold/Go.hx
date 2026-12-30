@@ -16,6 +16,7 @@ import defold.types.util.LuaArray;
 extern final class Go {
 	/**
 	 * Animates a named property of the specified game object or component.
+	 * Model components support custom vertex attributes on the first mesh.
 	 *
 	 * This is only supported for numerical properties. If the node property is already being
 	 * animated, that animation will be canceled and replaced by the new one.
@@ -88,15 +89,16 @@ extern final class Go {
 
 	/**
 	 * Gets a named property of the specified game object or component.
+	 * Use `keys` to select a particle FX emitter by id.
 	 *
 	 * @param url url of the game object or component having the property
 	 * @param id id of the property to retrieve
-	 * @param options (optional) options table - index integer index into array property (1 based) - key hash name of internal property
+	 * @param options optional 1-based array index, internal property key or list of component keys
 	 * @return the value of the specified property
 	**/
 	@:pure
-	@:overload(function(url:HashOrStringOrUrl, id:HashOrString, ?options:lua.Table.AnyTable):GoProperty {})
-	static function get<T>(url:HashOrStringOrUrl, id:Property<T>, ?options:lua.Table.AnyTable):T;
+	@:overload(function(url:HashOrStringOrUrl, id:HashOrString, ?options:EitherType<GoPropertyOptions, lua.Table.AnyTable>):GoProperty {})
+	static function get<T>(url:HashOrStringOrUrl, id:Property<T>, ?options:EitherType<GoPropertyOptions, lua.Table.AnyTable>):T;
 
 	/**
 	 * Returns or constructs an instance identifier. The instance id is a hash
@@ -248,14 +250,15 @@ extern final class Go {
 
 	/**
 	 * Sets a named property of the specified game object or component.
+	 * Changes to particle FX emitter properties take effect the next time the effect plays.
 	 *
 	 * @param url url of the game object or component having the property
 	 * @param id id of the property to set
-	 * @param options (optional) options table - index integer index into array property (1 based) - key hash name of internal property
+	 * @param options optional 1-based array index, internal property key or list of component keys
 	 * @param value the value to set
 	**/
-	@:overload(function(url:HashOrStringOrUrl, id:HashOrString, value:GoProperty, ?options:lua.Table.AnyTable):Void {})
-	static function set<T>(url:HashOrStringOrUrl, id:Property<T>, value:T, ?options:lua.Table.AnyTable):Void;
+	@:overload(function(url:HashOrStringOrUrl, id:HashOrString, value:GoProperty, ?options:EitherType<GoPropertyOptions, lua.Table.AnyTable>):Void {})
+	static function set<T>(url:HashOrStringOrUrl, id:Property<T>, value:T, ?options:EitherType<GoPropertyOptions, lua.Table.AnyTable>):Void;
 
 	/**
 	 * Sets the parent for a game object instance. This means that the instance will exist in the geometrical space of its parent,
@@ -504,6 +507,16 @@ typedef GoMessageSetParent = {
 	 * if the world transform of the instance should be preserved when changing spaces, 0 for false and 1 for true. The default value is 1.
 	**/
 	var ?keep_world_transform:Int;
+}
+
+/** Options for `Go.get` and `Go.set`. **/
+typedef GoPropertyOptions = {
+	/** One-based index into an array property. **/
+	var ?index:Int;
+	/** Name of an internal property. **/
+	var ?key:Hash;
+	/** Component resources to select, such as a particle FX emitter. **/
+	var ?keys:LuaArray<{emitter_id:HashOrString}>;
 }
 
 /** *

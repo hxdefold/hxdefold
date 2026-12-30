@@ -1,6 +1,7 @@
 package defold;
 
 import defold.types.*;
+import haxe.extern.EitherType;
 
 /** *
  * Functions for controlling particle effect component playback and
@@ -21,7 +22,7 @@ extern final class Particlefx
     * */
     static inline function play(url:UrlOrString, ?emitterStateCb:(id: Hash, emitter: Hash, state: ParticlefxEmitterState)->Void):Void
     {
-        // 1. hide the reall callback parameter which expects a function with a "self" argument
+        // 1. hide the real callback parameter which expects a function with a "self" argument
         // 2. ensure that the global self reference is present for the callback
         play_(url, emitterStateCb == null ? null : (self, hash, hash, state) ->
         {
@@ -71,7 +72,23 @@ extern final class Particlefx
      * @param url the particle fx that should stop playing
      * @param options options when stopping the particle fx
     * */
-    static function stop(url:UrlOrString, options:ParticleFxStopOptions):Void;
+    static function stop(url:UrlOrString, ?options:ParticleFxStopOptions):Void;
+}
+
+/**
+ * Emitter properties for `Go.get` and `Go.set`. Select the emitter with
+ * `{keys: [{emitter_id: "cone_emitter"}]}`. Changes apply on the next play.
+**/
+@:publicFields
+class ParticlefxProperties {
+    /** Material used by the emitter. **/
+    static var material(default, never) = new Property<MaterialResourceReference>("material");
+
+    /** Atlas or tile source. If the current animation is absent, the first animation is selected. **/
+    static var image(default, never) = new Property<EitherType<AtlasResourceReference, TileSourceResourceReference>>("image");
+
+    /** Animation in the emitter image. An unknown animation raises a Lua error. **/
+    static var animation(default, never) = new Property<Hash>("animation");
 }
 
 @:native("_G.particlefx")

@@ -24,7 +24,7 @@ extern final class Gui {
 	 *
 	 * This starts an animation of a node property according to the specified parameters. If the node property is already being
 	 * animated, that animation will be canceled and replaced by the new one. Note however that several different node properties
-	 * can be animated simultaneously. Use `gui.cancel_animation` to stop the animation before it has completed.
+	 * can be animated simultaneously. Use `gui.cancel_animations` to stop the animation before it has completed.
 	 *
 	 * Composite properties of type vector3, vector4 or quaternion also expose their sub-components (x, y, z and w).
 	 * You can address the components individually by suffixing the name with a dot '.' and the name of the component.
@@ -44,7 +44,7 @@ extern final class Gui {
 	**/
 	static inline function animate(node:GuiNode, property:EitherType<GuiAnimateProperty, String>, to:GoAnimatedProperty, easing:EitherType<GuiEasing, Vector>,
 			duration:Float, ?delay:Float, ?completeFunction:GuiNode->Void, ?playback:GuiPlayback):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
 		animate_(node, property, to, easing, duration, delay, completeFunction == null ? null : (self, node) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
@@ -66,7 +66,7 @@ extern final class Gui {
 	 * @param property optional property for which the animation should be canceled. If omitted, all animations will be canceled.
 	**/
 	@:native('cancel_animations')
-	static function cancelAnimations(node:GuiNode, ?property:String):Void;
+	static function cancelAnimations(node:GuiNode, ?property:EitherType<GuiAnimateProperty, String>):Void;
 
 	/**
 	 * Cancel a node flipbook animation.
@@ -828,7 +828,7 @@ extern final class Gui {
 	 								   * state the new state of the emitter
 	**/
 	static inline function playParticlefx(node:GuiNode, ?emitterStateFunction:(Hash, Hash, ParticlefxEmitterState) -> Void):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
 		playParticlefx_(node, emitterStateFunction == null ? null : (self, hash, hash, state) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
@@ -2020,6 +2020,15 @@ extern enum abstract GuiNewTextureResultCode({}) {
 
 @:native("_G.gui")
 extern enum abstract GuiAnimateProperty({}) {
+	@:native('PROP_EULER')
+	var Euler;
+
+	@:native('PROP_LEADING')
+	var Leading;
+
+	@:native('PROP_TRACKING')
+	var Tracking;
+
 	/**
 	 * position property
 	**/

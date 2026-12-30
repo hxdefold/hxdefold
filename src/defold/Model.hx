@@ -177,9 +177,16 @@ typedef ModelMessageModelAnimationDone = {
 
 /** *
  * Properties related to the `Model` module.
+ *
+ * Custom vertex attributes can also be accessed by name with `Go.get`, `Go.set`
+ * and `Go.animate`. Only the first mesh is supported. Updating non-instanced
+ * attributes can be expensive on large meshes.
 **/
 @:publicFields
 class ModelProperties {
+	/** Material used by the model. **/
+	static var material(default, never) = new Property<MaterialResourceReference>("material");
+
 	/**
 	 * The current animation set on the component.
 	**/
