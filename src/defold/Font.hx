@@ -3,6 +3,7 @@ package defold;
 import defold.types.Hash;
 import defold.types.HashOrString;
 import defold.types.util.LuaArray;
+import defold.types.Vector3;
 
 /** *
  * Functions to manipulate font resources at runtime.
@@ -55,7 +56,8 @@ extern final class Font {
 }
 
 /** A link or sprite in a rich-text layout. Coordinates locate the lower-left corner
- * relative to the label or node pivot before scale and rotation. Offsets and lengths count UTF-32 code points.
+ * relative to the pivot for flat text or the origin for arcs and curves, before scale and rotation.
+ * Offsets and lengths count UTF-32 code points.
 **/
 typedef TextLayoutObject = {
 	var type:String;
@@ -65,9 +67,35 @@ typedef TextLayoutObject = {
 	var text_length:Int;
 	var x:Float;
 	var y:Float;
+	/** Depth after curve mapping. Zero for flat text and arcs. **/
+	var z:Float;
 	var width:Float;
 	var height:Float;
 	var attributes:lua.Table<String, String>;
+}
+
+abstract TextCurveVector(Dynamic) from Vector3 from LuaArray<Float> {
+	@:from
+	static inline function fromArray(values:Array<Float>):TextCurveVector {
+		return cast lua.Table.fromArray(values);
+	}
+}
+
+/** Local-space cubic Bézier knot. Handles are offsets from the knot. **/
+typedef TextCurveKnot = {
+	var position:TextCurveVector;
+	var ?in_handle:TextCurveVector;
+	var ?out_handle:TextCurveVector;
+	/** Initial up direction for the first knot only. Defaults to (0, 1, 0). **/
+	var ?up:TextCurveVector;
+	var ?roll_degrees:Float;
+	/** Positive uniform scale. Defaults to 1. **/
+	var ?scale:Float;
+}
+
+typedef TextCurveOptions = {
+	/** Connects the last knot to the first. Defaults to false. **/
+	var ?closed:Bool;
 }
 
 typedef FontInfo = {

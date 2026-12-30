@@ -3,6 +3,8 @@ package defold;
 import defold.types.*;
 import defold.types.util.LuaArray;
 import defold.Font.TextLayoutObject;
+import defold.Font.TextCurveKnot;
+import defold.Font.TextCurveOptions;
 
 @:publicFields
 class LabelMessages {
@@ -35,6 +37,14 @@ extern final class Label
     @:native('get_layout_objects')
     static function getLayoutObjects(url:HashOrStringOrUrl):LuaArray<TextLayoutObject>;
 
+    /**
+     * Maps text onto a local-space cubic Bézier curve using at least two ordered knots.
+     * The curve overrides arc and size. Line Break wraps at its length.
+     * Each call copies the knots. Pass null to restore arc or textbox layout.
+    **/
+    @:native('set_curve')
+    static function setCurve(url:HashOrStringOrUrl, knots:Null<LuaArray<TextCurveKnot>>, ?options:TextCurveOptions):Void;
+
 
     /**     *
      * Gets the text from a label component
@@ -63,6 +73,12 @@ extern final class Label
 @:publicFields
 class LabelProperties
 {
+    /** Signed radius from the object origin to the first text baseline. **/
+    static var arc_radius(default, never) = new Property<Float>("arc_radius");
+
+    /** Arc angle in degrees. Zero disables the arc, 360 forms a full circle. **/
+    static var arc_angle(default, never) = new Property<Float>("arc_angle");
+
     /** Label text, including rich-text markup. Ampersands are literal unless part of a supported escape. **/
     static var text(default, never) = new Property<String>("text");
 

@@ -1,14 +1,15 @@
 package defold;
 
-import lua.Table;
-
 /** *
  * Manipulation of JSON data strings.
 **/
 @:native("_G.json")
 extern final class Json {
+	@:native('null')
+	static var nullValue(default, never):Dynamic;
+
 	/**
-	 * Decode a string of JSON data into a Lua table.
+	 * Decode JSON data into a Lua value.
 	 * A Lua error is raised for syntax errors.
 	 *
 	 * @param json json data
@@ -16,24 +17,25 @@ extern final class Json {
 	 * @return decoded json
 	**/
 	@:pure
-	static function decode(json:String, ?options:JsonEncodingOptions):Table<String, Dynamic>;
+	static function decode(json:String, ?options:JsonDecodingOptions):Dynamic;
 
 	/**
-	 * Encode a lua table to a JSON string. A Lua error is raised for syntax errors.
+	 * Encode a Lua value to a JSON string. A Lua error is raised for syntax errors.
 	 *
-	 * @param tbl lua table to encode
+	 * @param tbl Lua value to encode
 	 * @param options table with encode options
 	 * @return encoded json
 	**/
 	@:pure
-	static function encode(tbl:Table<String, Dynamic>, ?options:JsonEncodingOptions):String;
+	static function encode(tbl:Any, ?options:JsonEncodingOptions):String;
 }
 
 typedef JsonEncodingOptions = {
-	/**
-	 * Whether to decode a JSON null value as json.null or nil (default is nil)
-	 *
-	 * This is currently omitted on purpose, since in Haxe we only want to work with the native null.
-	**/
-	// var decode_null_as_userdata:Bool;
+	/** Encode empty tables as JSON objects. Defaults to true. **/
+	var ?encode_empty_table_as_object:Bool;
+}
+
+typedef JsonDecodingOptions = {
+	/** Preserve JSON null as `Json.nullValue` instead of Lua nil. **/
+	var ?decode_null_as_userdata:Bool;
 }

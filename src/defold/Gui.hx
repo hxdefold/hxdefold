@@ -5,6 +5,8 @@ import haxe.extern.EitherType;
 import defold.types.*;
 import defold.types.util.LuaArray;
 import defold.Font.TextLayoutObject;
+import defold.Font.TextCurveKnot;
+import defold.Font.TextCurveOptions;
 import defold.Go.GoAnimatedProperty;
 import defold.Particlefx.ParticlefxEmitterState;
 
@@ -20,6 +22,14 @@ extern final class Gui {
 	/** Returns links and sprites in the text node’s current layout in source order. **/
 	@:native('get_layout_objects')
 	static function getLayoutObjects(node:GuiNode):LuaArray<TextLayoutObject>;
+
+	/**
+	 * Maps text onto a local-space cubic Bézier curve using at least two ordered knots.
+	 * The curve overrides arc and size. Line Break wraps at its length.
+	 * Each call copies the knots. Pass null to restore arc or textbox layout.
+	**/
+	@:native('set_curve')
+	static function setCurve(node:GuiNode, knots:Null<LuaArray<TextCurveKnot>>, ?options:TextCurveOptions):Void;
 
 	/** Overrides the game.project safe area mode for this GUI scene. Anchored root nodes respect the safe area origin. **/
 	@:native('set_safe_area_mode')
@@ -524,6 +534,11 @@ extern final class Gui {
 	@:native('get_position')
 	static function getPosition(node:GuiNode):Vector3;
 
+	/** Returns the node rotation as Euler angles in degrees. **/
+	@:pure
+	@:native('get_euler')
+	static function getEuler(node:GuiNode):Vector3;
+
 	/**
 	 * Gets the node rotation.
 	 *
@@ -708,7 +723,8 @@ extern final class Gui {
 	/**
 	 * Moves the first node above the second.
 	 *
-	 * Supply null as the second argument to move the first node to the top.
+	 * Supply null to make the node a root at the top. Otherwise it adopts the reference node’s parent.
+	 * A descendant cannot be used as the reference. This raises a Lua error.
 	 *
 	 * @param node to move
 	 * @param ref reference node above which the first node should be moved
@@ -719,7 +735,8 @@ extern final class Gui {
 	/**
 	 * Moves the first node below the second.
 	 *
-	 * Supply null as the second argument to move the first node to the bottom.
+	 * Supply null to make the node a root at the bottom. Otherwise it adopts the reference node’s parent.
+	 * A descendant cannot be used as the reference. This raises a Lua error.
 	 *
 	 * @param node to move
 	 * @param ref reference node below which the first node should be moved
@@ -799,7 +816,8 @@ extern final class Gui {
 	static function newTexture(texture:HashOrString, width:Float, height:Float, type:EitherType<ImageType, String>, buffer:EitherType<BufferData, String>, ?flip:Bool):GuiNewTextureResult;
 
 	/**
-	 * Determines if the node is pickable by the supplied coordinates.
+	 * Tests a point against the node bounds. Curved and arc text use projected glyph bounds
+	 * including whitespace.
 	 *
 	 * @param node node to be tested for picking
 	 * @param x x-coordinate
@@ -1174,6 +1192,10 @@ extern final class Gui {
 	**/
 	@:native('set_render_order')
 	static function setRenderOrder(order:Int):Void;
+
+	/** Sets the node rotation using Euler angles in degrees. **/
+	@:native('set_euler')
+	static function setEuler(node:GuiNode, rotation:EitherType<Vector3, Vector4>):Void;
 
 	/**
 	 * Sets the node rotation.
@@ -2042,6 +2064,12 @@ extern enum abstract GuiNewTextureResultCode({}) {
 
 @:native("_G.gui")
 extern enum abstract GuiAnimateProperty({}) {
+	@:native('PROP_ARC_RADIUS')
+	var ArcRadius;
+
+	@:native('PROP_ARC_ANGLE')
+	var ArcAngle;
+
 	@:native('PROP_EULER')
 	var Euler;
 
@@ -2184,6 +2212,12 @@ typedef GuiPropertyOptions = EitherType<lua.Table.AnyTable, {
 **/
 @:publicFields
 class GuiNodeProperties {
+	/** Signed radius from the object origin to the first text baseline. **/
+	static var arc_radius(default, never) = new Property<Float>("arc_radius");
+
+	/** Arc angle in degrees. Zero disables the arc, 360 forms a full circle. **/
+	static var arc_angle(default, never) = new Property<Float>("arc_angle");
+
 	/**
 	 * The position of the node.
 	**/

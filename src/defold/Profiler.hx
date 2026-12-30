@@ -17,6 +17,13 @@ extern final class Profiler {
 	@:native('scope_end')
 	static function scopeEnd():Void;
 
+	/** Enables or disables profiling. **/
+	static function enable(enabled:Bool):Void;
+
+	/** Sends text to the connected profiler. **/
+	@:native('log_text')
+	static function logText(text:String):Void;
+
 	/**
 	 * Creates and shows or hides and destroys the on-sceen profiler ui
 	 *

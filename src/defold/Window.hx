@@ -8,6 +8,14 @@ import defold.types.util.LuaArray;
 **/
 @:native("_G.window")
 extern final class Window {
+	/** Logical display density in dots per inch, used for scaling UI elements. **/
+	@:native('get_display_density')
+	static function getDisplayDensity():Float;
+
+	/** Display density divided by the supplied positive reference DPI. **/
+	@:native('get_display_density_scale')
+	static function getDisplayDensityScale(referenceDpi:Float):Float;
+
 	/**
 	 * Returns camera cutouts and Dynamic Island regions in window pixels, measured
 	 * from the bottom left. Supported on iOS 27.1+ and Android 9+.

@@ -167,7 +167,7 @@ extern class B2Body {
 	@:native('set_mass_data')
 	static function setMassData(body:B2Body, data:B2MassData):Void;
 
-	/** Box2D v3. Set the body name. **/
+	/** Box2D v3. Set the body name. Names are truncated to 10 characters. **/
 	@:native('set_name')
 	static function setName(body:B2Body, name:String):Void;
 
@@ -629,7 +629,7 @@ extern final class B2Joint {
 	@:native('create_motor')
 	static function createMotor(bodyA:B2Body, bodyB:B2Body, ?definition:B2MotorJointDefinition):B2Joint;
 
-	/** Create a mouse joint. **/
+	/** Box2D v2. Create a mouse joint. **/
 	@:native('create_mouse')
 	static function createMouse(bodyA:B2Body, bodyB:B2Body, ?definition:B2MouseJointDefinition):B2Joint;
 
@@ -688,9 +688,9 @@ extern final class B2Joint {
 	@:native('get_angular_hertz')
 	static function getAngularHertz(joint:B2Joint):Float;
 
-	/** Box2D v3. Get motor joint angular offset. **/
-	@:native('get_angular_offset')
-	static function getAngularOffset(joint:B2Joint):Float;
+	/** Box2D v3. Get the motor joint angular velocity in radians per second. **/
+	@:native('get_angular_velocity')
+	static function getAngularVelocity(joint:B2Joint):Float;
 
 	/** Get the first body connected to a joint. **/
 	@:native('get_body_a')
@@ -704,9 +704,9 @@ extern final class B2Joint {
 	@:native('get_collide_connected')
 	static function getCollideConnected(joint:B2Joint):Bool;
 
-	/** Box2D v3. Get motor joint correction factor. **/
-	@:native('get_correction_factor')
-	static function getCorrectionFactor(joint:B2Joint):Float;
+	/** Box2D v3. Get the joint constraint frequency in hertz and damping ratio. **/
+	@:native('get_constraint_tuning')
+	static function getConstraintTuning(joint:B2Joint):B2ConstraintTuning;
 
 	/** Box2D v3. Get the current distance joint length. **/
 	@:native('get_current_length')
@@ -776,15 +776,15 @@ extern final class B2Joint {
 	@:native('get_linear_hertz')
 	static function getLinearHertz(joint:B2Joint):Float;
 
-	/** Box2D v3. Get motor joint linear offset. **/
-	@:native('get_linear_offset')
-	static function getLinearOffset(joint:B2Joint):Vector3;
+	/** Box2D v3. Get the motor joint linear velocity. **/
+	@:native('get_linear_velocity')
+	static function getLinearVelocity(joint:B2Joint):Vector3;
 
-	/** Get the local anchor on body A. **/
+	/** Box2D v2. Get the local anchor on body A. **/
 	@:native('get_local_anchor_a')
 	static function getLocalAnchorA(joint:B2Joint):Vector3;
 
-	/** Get the local anchor on body B. **/
+	/** Box2D v2. Get the local anchor on body B. **/
 	@:native('get_local_anchor_b')
 	static function getLocalAnchorB(joint:B2Joint):Vector3;
 
@@ -792,11 +792,19 @@ extern final class B2Joint {
 	@:native('get_local_axis_a')
 	static function getLocalAxisA(joint:B2Joint):Vector3;
 
+	/** Box2D v3. Get the local joint frame on body A. **/
+	@:native('get_local_frame_a')
+	static function getLocalFrameA(joint:B2Joint):B2Transform;
+
+	/** Box2D v3. Get the local joint frame on body B. **/
+	@:native('get_local_frame_b')
+	static function getLocalFrameB(joint:B2Joint):B2Transform;
+
 	/** Get the lower joint limit. **/
 	@:native('get_lower_limit')
 	static function getLowerLimit(joint:B2Joint):Float;
 
-	/** Get maximum force. **/
+	/** Box2D v2. Get maximum force. **/
 	@:native('get_max_force')
 	static function getMaxForce(joint:B2Joint):Float;
 
@@ -812,9 +820,25 @@ extern final class B2Joint {
 	@:native('get_max_motor_torque')
 	static function getMaxMotorTorque(joint:B2Joint):Float;
 
-	/** Get maximum torque. **/
+	/** Box2D v3. Get the motor joint max spring force. **/
+	@:native('get_max_spring_force')
+	static function getMaxSpringForce(joint:B2Joint):Float;
+
+	/** Box2D v3. Get the motor joint max spring torque. **/
+	@:native('get_max_spring_torque')
+	static function getMaxSpringTorque(joint:B2Joint):Float;
+
+	/** Box2D v2. Get maximum torque. **/
 	@:native('get_max_torque')
 	static function getMaxTorque(joint:B2Joint):Float;
+
+	/** Box2D v3. Get the motor joint max velocity force. **/
+	@:native('get_max_velocity_force')
+	static function getMaxVelocityForce(joint:B2Joint):Float;
+
+	/** Box2D v3. Get the motor joint max velocity torque. **/
+	@:native('get_max_velocity_torque')
+	static function getMaxVelocityTorque(joint:B2Joint):Float;
 
 	/** Box2D v3. Get the distance joint minimum length. **/
 	@:native('get_min_length')
@@ -832,7 +856,7 @@ extern final class B2Joint {
 	@:native('get_motor_torque')
 	static function getMotorTorque(joint:B2Joint):Float;
 
-	/** Get the target for a mouse joint. **/
+	/** Box2D v2. Get the target for a mouse joint. **/
 	@:native('get_mouse_target')
 	static function getMouseTarget(joint:B2Joint):Vector3;
 
@@ -848,7 +872,7 @@ extern final class B2Joint {
 	@:native('get_reaction_torque')
 	static function getReactionTorque(joint:B2Joint):Float;
 
-	/** Get weld joint reference angle. **/
+	/** Box2D v2. Get the reference angle of a prismatic, revolute or weld joint. **/
 	@:native('get_reference_angle')
 	static function getReferenceAngle(joint:B2Joint):Float;
 
@@ -900,17 +924,17 @@ extern final class B2Joint {
 	@:native('set_angular_hertz')
 	static function setAngularHertz(joint:B2Joint, hertz:Float):Void;
 
-	/** Box2D v3. Set motor joint angular offset. **/
-	@:native('set_angular_offset')
-	static function setAngularOffset(joint:B2Joint, offset:Float):Void;
+	/** Box2D v3. Set the motor joint angular velocity in radians per second. **/
+	@:native('set_angular_velocity')
+	static function setAngularVelocity(joint:B2Joint, velocity:Float):Void;
 
 	/** Box2D v3. Set whether connected bodies can collide. **/
 	@:native('set_collide_connected')
 	static function setCollideConnected(joint:B2Joint, collide:Bool):Void;
 
-	/** Box2D v3. Set motor joint correction factor. **/
-	@:native('set_correction_factor')
-	static function setCorrectionFactor(joint:B2Joint, factor:Float):Void;
+	/** Box2D v3. Set the joint constraint frequency in hertz and damping ratio. **/
+	@:native('set_constraint_tuning')
+	static function setConstraintTuning(joint:B2Joint, hertz:Float, dampingRatio:Float):Void;
 
 	/** Alias for b2d.joint.set_spring_damping_ratio. **/
 	@:native('set_damping_ratio')
@@ -944,11 +968,19 @@ extern final class B2Joint {
 	@:native('set_linear_hertz')
 	static function setLinearHertz(joint:B2Joint, hertz:Float):Void;
 
-	/** Box2D v3. Set motor joint linear offset. **/
-	@:native('set_linear_offset')
-	static function setLinearOffset(joint:B2Joint, offset:Vector3):Void;
+	/** Box2D v3. Set the motor joint linear velocity. **/
+	@:native('set_linear_velocity')
+	static function setLinearVelocity(joint:B2Joint, velocity:Vector3):Void;
 
-	/** Set maximum force. **/
+	/** Box2D v3. Set the local joint frame on body A. **/
+	@:native('set_local_frame_a')
+	static function setLocalFrameA(joint:B2Joint, frame:B2LocalFrame):Void;
+
+	/** Box2D v3. Set the local joint frame on body B. **/
+	@:native('set_local_frame_b')
+	static function setLocalFrameB(joint:B2Joint, frame:B2LocalFrame):Void;
+
+	/** Box2D v2. Set maximum force. **/
 	@:native('set_max_force')
 	static function setMaxForce(joint:B2Joint, force:Float):Void;
 
@@ -964,9 +996,25 @@ extern final class B2Joint {
 	@:native('set_max_motor_torque')
 	static function setMaxMotorTorque(joint:B2Joint, torque:Float):Void;
 
-	/** Set maximum torque. **/
+	/** Box2D v3. Set the motor joint max spring force. **/
+	@:native('set_max_spring_force')
+	static function setMaxSpringForce(joint:B2Joint, force:Float):Void;
+
+	/** Box2D v3. Set the motor joint max spring torque. **/
+	@:native('set_max_spring_torque')
+	static function setMaxSpringTorque(joint:B2Joint, torque:Float):Void;
+
+	/** Box2D v2. Set maximum torque. **/
 	@:native('set_max_torque')
 	static function setMaxTorque(joint:B2Joint, torque:Float):Void;
+
+	/** Box2D v3. Set the motor joint max velocity force. **/
+	@:native('set_max_velocity_force')
+	static function setMaxVelocityForce(joint:B2Joint, force:Float):Void;
+
+	/** Box2D v3. Set the motor joint max velocity torque. **/
+	@:native('set_max_velocity_torque')
+	static function setMaxVelocityTorque(joint:B2Joint, torque:Float):Void;
 
 	/** Box2D v3. Set the distance joint minimum length. **/
 	@:native('set_min_length')
@@ -976,17 +1024,13 @@ extern final class B2Joint {
 	@:native('set_motor_speed')
 	static function setMotorSpeed(joint:B2Joint, speed:Float):Void;
 
-	/** Set the target for a mouse joint. **/
+	/** Box2D v2. Set the target for a mouse joint. **/
 	@:native('set_mouse_target')
 	static function setMouseTarget(joint:B2Joint, target:Vector3):Void;
 
 	/** Box2D v2. Set gear joint ratio. **/
 	@:native('set_ratio')
 	static function setRatio(joint:B2Joint, ratio:Float):Void;
-
-	/** Box2D v3. Set weld joint reference angle. **/
-	@:native('set_reference_angle')
-	static function setReferenceAngle(joint:B2Joint, angle:Float):Void;
 
 	/** Set spring damping ratio. **/
 	@:native('set_spring_damping_ratio')
@@ -1231,10 +1275,6 @@ extern final class B2World {
 	@:native('enable_sleeping')
 	static function enableSleeping(world:B2World, enable:Bool):Void;
 
-	/** Box2D v3. Enable or disable speculative collision. **/
-	@:native('enable_speculative')
-	static function enableSpeculative(world:B2World, enable:Bool):Void;
-
 	/** Box2D v3. Enable or disable warm starting. **/
 	@:native('enable_warm_starting')
 	static function enableWarmStarting(world:B2World, enable:Bool):Void;
@@ -1314,10 +1354,6 @@ extern final class B2World {
 	@:native('set_hit_event_threshold')
 	static function setHitEventThreshold(world:B2World, threshold:Float):Void;
 
-	/** Box2D v3. Set joint solver tuning. **/
-	@:native('set_joint_tuning')
-	static function setJointTuning(world:B2World, hertz:Float, dampingRatio:Float):Void;
-
 	/** Box2D v3. Set the maximum linear speed. **/
 	@:native('set_maximum_linear_speed')
 	static function setMaximumLinearSpeed(world:B2World, speed:Float):Void;
@@ -1334,6 +1370,7 @@ extern enum abstract B2JointType(Int) {
 	@:native('JOINT_TYPE_FRICTION') var Friction;
 	@:native('JOINT_TYPE_GEAR') var Gear;
 	@:native('JOINT_TYPE_MOTOR') var Motor;
+	/** Box2D v2 only. **/
 	@:native('JOINT_TYPE_MOUSE') var Mouse;
 	@:native('JOINT_TYPE_PRISMATIC') var Prismatic;
 	@:native('JOINT_TYPE_PULLEY') var Pulley;
@@ -1374,6 +1411,13 @@ typedef B2Version = {
 typedef B2Transform = {
 	var position:Vector3;
 	var angle:Float;
+}
+
+/** Box2D v3 local joint frame. Omitted components retain their current values. **/
+typedef B2LocalFrame = {
+	var ?position:Vector3;
+	/** Rotation in radians. **/
+	var ?angle:Float;
 }
 
 typedef B2MassData = {
@@ -1558,21 +1602,25 @@ typedef B2QueryStats = {
 	var stats:B2QueryStats;
 }
 
+@:multiReturn extern final class B2ConstraintTuning {
+	var hertz:Float;
+	var dampingRatio:Float;
+}
+
 typedef B2Profile = {
 	var step:Float;
 	var pairs:Float;
 	var collide:Float;
 	var solve:Float;
-	var merge_islands:Float;
-	var prepare_stages:Float;
-	var solve_constraints:Float;
+	var solver_setup:Float;
+	var constraints:Float;
 	var prepare_constraints:Float;
 	var integrate_velocities:Float;
 	var warm_start:Float;
 	var solve_impulses:Float;
 	var integrate_positions:Float;
 	var relax_impulses:Float;
-	var apply_restitution:Float;
+	var restitution:Float;
 	var store_impulses:Float;
 	var split_islands:Float;
 	var transforms:Float;
@@ -1597,9 +1645,12 @@ typedef B2Counters = {
 	var color_counts:LuaArray<Int>;
 }
 
+/** Box2D v3 uses local frames. Box2D v2 uses local anchors, axes and reference angles. **/
 typedef B2DistanceJointDefinition = {
 	var ?local_anchor_a:Vector3;
 	var ?local_anchor_b:Vector3;
+	var ?local_frame_a:B2LocalFrame;
+	var ?local_frame_b:B2LocalFrame;
 	var ?length:Float;
 	var ?min_length:Float;
 	var ?max_length:Float;
@@ -1628,6 +1679,8 @@ typedef B2MouseJointDefinition = {
 typedef B2PrismaticJointDefinition = {
 	var ?local_anchor_a:Vector3;
 	var ?local_anchor_b:Vector3;
+	var ?local_frame_a:B2LocalFrame;
+	var ?local_frame_b:B2LocalFrame;
 	var ?local_axis_a:Vector3;
 	var ?reference_angle:Float;
 	var ?enable_spring:Bool;
@@ -1647,6 +1700,8 @@ typedef B2PrismaticJointDefinition = {
 typedef B2RevoluteJointDefinition = {
 	var ?local_anchor_a:Vector3;
 	var ?local_anchor_b:Vector3;
+	var ?local_frame_a:B2LocalFrame;
+	var ?local_frame_b:B2LocalFrame;
 	var ?reference_angle:Float;
 	var ?enable_spring:Bool;
 	var ?hertz:Float;
@@ -1665,6 +1720,8 @@ typedef B2RevoluteJointDefinition = {
 typedef B2WeldJointDefinition = {
 	var ?local_anchor_a:Vector3;
 	var ?local_anchor_b:Vector3;
+	var ?local_frame_a:B2LocalFrame;
+	var ?local_frame_b:B2LocalFrame;
 	var ?reference_angle:Float;
 	var ?hertz:Float;
 	var ?frequency:Float;
@@ -1680,6 +1737,8 @@ typedef B2WeldJointDefinition = {
 typedef B2WheelJointDefinition = {
 	var ?local_anchor_a:Vector3;
 	var ?local_anchor_b:Vector3;
+	var ?local_frame_a:B2LocalFrame;
+	var ?local_frame_b:B2LocalFrame;
 	var ?local_axis_a:Vector3;
 	var ?enable_spring:Bool;
 	var ?hertz:Float;
@@ -1727,11 +1786,18 @@ typedef B2GearJointDefinition = {
 }
 
 typedef B2MotorJointDefinition = {
-	var ?linear_offset:Vector3;
-	var ?angular_offset:Float;
-	var ?max_force:Float;
-	var ?max_torque:Float;
-	var ?correction_factor:Float;
+	var ?local_frame_a:B2LocalFrame;
+	var ?local_frame_b:B2LocalFrame;
+	var ?linear_velocity:Vector3;
+	var ?angular_velocity:Float;
+	var ?max_velocity_force:Float;
+	var ?max_velocity_torque:Float;
+	var ?linear_hertz:Float;
+	var ?linear_damping_ratio:Float;
+	var ?max_spring_force:Float;
+	var ?angular_hertz:Float;
+	var ?angular_damping_ratio:Float;
+	var ?max_spring_torque:Float;
 	var ?collide_connected:Bool;
 }
 

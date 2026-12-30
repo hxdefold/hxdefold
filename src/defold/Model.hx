@@ -12,6 +12,21 @@ import defold.types.util.LuaArray;
 **/
 @:native("_G.model")
 extern final class Model {
+	/**
+	 * Creates an immutable skeletal animation layer reusable across models.
+	 * The base pose is evaluated first, then layers in increasing order.
+	 * Each model maintains its own playback and crossfades.
+	**/
+	@:native('animation_layer')
+	static function animationLayer(name:HashOrString, options:ModelAnimationLayerOptions):ModelAnimationLayer;
+
+	/**
+	 * Invalidates the handle. Existing animations retain the layer and continue playing.
+	 * Cancel a layer before destroying its handle to remove its contribution immediately.
+	**/
+	@:native('destroy_animation_layer')
+	static function destroyAnimationLayer(layer:ModelAnimationLayer):Void;
+
 	/** Returns the current weights of the first mesh with morph targets, or an empty list. **/
 	@:native('get_blend_weights')
 	static function getBlendWeights(url:HashOrStringOrUrl):LuaArray<Float>;
@@ -25,11 +40,11 @@ extern final class Model {
 	static function setBlendWeights(url:HashOrStringOrUrl, ?weights:LuaArray<Float>):Void;
 
 	/**
-	 * Cancel all animation on a model.
+	 * Cancels all playback and freezes the base pose. With a layer, only that layer is removed.
 	 *
 	 * @param url the model for which to cancel the animation
 	**/
-	static function cancel(url:UrlOrString):Void;
+	static function cancel(url:HashOrStringOrUrl, ?options:ModelCancelOptions):Void;
 
 	/**
 	 * Retrieve the game object corresponding to a model skeleton bone.
@@ -51,6 +66,7 @@ extern final class Model {
 	 * Play an animation on a model.
 	 * Once-only playback sends `model_animation_done` unless a callback is supplied.
 	 * Cancelling the animation suppresses completion. A completed animation retains its final pose.
+	 * A layer replaces only its own playback. Base playback and other layers continue independently.
 	 *
 	 * @param url the model for which to play the animation
 	 * @param animId id of the animation to play
@@ -126,12 +142,30 @@ extern final class Model {
 	static function getMeshAabb(url:HashOrStringOrUrl):lua.Table<Hash, ModelAabb>;
 }
 
+extern abstract ModelAnimationLayer(Int) {}
+
+typedef ModelAnimationLayerOptions = {
+	/** Positive evaluation order, unique among the layers active on a model. **/
+	var order:Int;
+	/** Blend weight from 0 to 1. Defaults to 1. **/
+	var ?weight:Float;
+	/** Restrict this layer to the listed bones and their descendants. **/
+	var ?bones:LuaArray<HashOrString>;
+}
+
+typedef ModelCancelOptions = {
+	var ?layer:ModelAnimationLayer;
+}
+
 /** *
  * Data for the `play_properties` argument of the `Model.play_anim` method.
 **/
 typedef ModelPlayAnimProperties = {
+	/** Optional skeletal animation layer. Omit for base playback. **/
+	var ?layer:ModelAnimationLayer;
+
 	/**
-	 * Duration of a linear blend between the current and new animation.
+	 * Duration of a crossfade on the selected layer, or its initial fade-in.
 	**/
 	var ?blend_duration:Float;
 
@@ -174,6 +208,9 @@ class ModelMessages {
  * Data for the `ModelMessages.model_animation_done` message.
 **/
 typedef ModelMessageModelAnimationDone = {
+	/** Layer name hash, omitted for base playback. **/
+	var ?layer:Hash;
+
 	/**
 	 * The id of the completed animation.
 	**/
@@ -187,6 +224,8 @@ typedef ModelMessageModelAnimationDone = {
 
 /** *
  * Properties related to the `Model` module.
+ * Use `{key: layerName}` with `Go.get` to select a layer for animation, cursor or playback rate.
+ * The same selector works with `Go.set` for cursor and playback rate. Omit it for base playback.
  *
  * Custom vertex attributes can also be accessed by name with `Go.get`, `Go.set`
  * and `Go.animate`. Only the first mesh is supported. Updating non-instanced
@@ -198,7 +237,7 @@ class ModelProperties {
 	static var material(default, never) = new Property<MaterialResourceReference>("material");
 
 	/**
-	 * The current animation set on the component.
+	 * The current animation set on the component. Read-only.
 	**/
 	static var animation(default, never) = new Property<Hash>("animation");
 

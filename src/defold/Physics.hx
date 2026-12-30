@@ -20,6 +20,8 @@ extern final class Physics
     /**
      * Registers the physics world's single listener for batches of collision, contact,
      * trigger and asynchronous raycast events. Pass null to remove it.
+     * With `physics.use_fixed_timestep` enabled, events are delivered during each fixed step.
+     * Box2D v3 reports each shape contact once, preserving its individual contact points.
     **/
     static inline function setEventListener(?callback:LuaArray<PhysicsEvent> -> Void):Void {
         setEventListener_(callback == null ? null : (self, events) -> {

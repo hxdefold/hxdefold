@@ -175,6 +175,10 @@ extern final class Sys {
 	@:native('get_ifaddrs')
 	static function getIfAddrs():LuaArray<SysIfaddr>;
 
+	/** Resolves a file path on the host device for testing and development. **/
+	@:native('get_host_path')
+	static function getHostPath(filename:String):String;
+
 	/**
 	 * Gets the save-file path.
 	 *

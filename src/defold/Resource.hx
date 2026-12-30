@@ -7,6 +7,7 @@ import defold.types.Hash;
 import defold.types.Buffer;
 import defold.types.HashOrString;
 import defold.types.AtlasResourceReference;
+import defold.types.BufferResourceReference;
 import defold.types.FontResourceReference;
 import defold.types.MaterialResourceReference;
 import defold.types.TextureResourceReference;
@@ -31,6 +32,9 @@ extern final class Resource {
 	 	* *Note:** This function can only be called within `@property()`.
 	**/
 	static function atlas(path:String):AtlasResourceReference;
+
+	/** Declares a buffer reference in a script property, optionally with a default resource path. **/
+	static function buffer(?path:String):BufferResourceReference;
 
 	/**
 	 * Constructor-like function with two purposes:

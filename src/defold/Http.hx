@@ -20,7 +20,7 @@ extern final class Http {
 	 * If no timeout value is passed, the configuration value "network.http_timeout" is used.
 	 * If that is not set, the timeout value is 0. (0 == blocks indefinitely)
 	 *
-	 * @param url target url
+	 * @param url target URL. GET requests support up to 4000 bytes.
 	 * @param method HTTP/HTTPS method, e.g. GET/PUT/POST/DELETE/...
 	 * @param callback response callback
 	 * @param headers optional lua-table with custom headers
