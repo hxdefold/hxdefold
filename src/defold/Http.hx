@@ -29,7 +29,7 @@ extern final class Http {
 	**/
 	static inline function request(url:String, method:String, callback:HttpResponse->Void, ?headers:lua.Table<String, String>, ?postData:String,
 			?options:HttpOptions):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
 		request_(url, method, (self, hash, response) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
@@ -106,6 +106,9 @@ typedef HttpResponse = {
  * Type for the `options` argument of `Http.request` method.
 **/
 typedef HttpOptions = {
+	/** Proxy URL for establishing an HTTP CONNECT tunnel to the destination. **/
+	var ?proxy:String;
+
 	/**
 	 * Request timeout in seconds
 	**/

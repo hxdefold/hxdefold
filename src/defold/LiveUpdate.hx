@@ -1,6 +1,13 @@
 package defold;
 
 import defold.types.util.LuaArray;
+import haxe.extern.EitherType;
+
+typedef LiveUpdateMount = {
+	var name:String;
+	var uri:String;
+	var priority:Int;
+}
 
 /** *
  * Functions and constants to access live update.
@@ -117,20 +124,30 @@ extern final class LiveUpdate {
 	 * @return array of mounts
 	**/
 	@:native('get_mounts')
-	static function getMounts():LuaArray<Dynamic>;
+	static function getMounts():LuaArray<LiveUpdateMount>;
 
 	/**
 	 * Adds a resource mount to the resource system. The mounts are persisted between sessions.
 	 * After the mount succeeded, the resources are available to load. (i.e. no reboot required)
 	 *
 	 * @param name unique name of the mount
-	 * @param uri the uri of the mount, including the scheme. Currently supported schemes are 'zip' and 'archive'.
-	 * @param priority priority of mount. Larger priority takes prescedence
-	 * @param callback callback after the asynchronous request completed
+	 * @param uri the uri of the mount, including the scheme. On Android, use `zip:/android_asset/myassets.zip` to mount a bundled archive.
+	 * @param priority priority of mount. Larger priority takes precedence
+	 * @param callback called with the mount name, URI and result after the asynchronous request completes
 	 * @return the result of the request
 	**/
-	@:native('add_mount')
-	static function addMount(name:String, uri:String, priority:Int, callback:() -> Void):Int;
+	static inline function addMount(name:String, uri:String, priority:Int,
+			callback:EitherType<() -> Void, (String, String, Int) -> Void>):Int {
+		var onComplete:(String, String, Int) -> Void = cast callback;
+		return addMount_(name, uri, priority, (self, name, uri, result) -> {
+			untyped __lua__('_G._hxdefold_self_ = {0}', self);
+			onComplete(name, uri, result);
+			untyped __lua__('_G._hxdefold_self_ = nil');
+		});
+	}
+
+	@:native('add_mount') private static function addMount_(name:String, uri:String, priority:Int,
+		callback:(Any, String, String, Int) -> Void):Int;
 
 	/**
 	 * Remove a mount the resource system. The remaining mounts are persisted between sessions. Removing a mount does not affect any loaded resources.

@@ -17,6 +17,22 @@ import defold.types.util.LuaArray;
 @:native("_G.physics")
 extern final class Physics
 {
+    /**
+     * Registers the physics world's single listener for batches of collision, contact,
+     * trigger and asynchronous raycast events. Pass null to remove it.
+    **/
+    static inline function setEventListener(?callback:LuaArray<PhysicsEvent> -> Void):Void {
+        setEventListener_(callback == null ? null : (self, events) -> {
+            untyped __lua__('_G._hxdefold_self_ = {0}', self);
+            callback(events);
+            untyped __lua__('_G._hxdefold_self_ = nil');
+        });
+    }
+
+    @:native('set_event_listener')
+    private static function setEventListener_(callback:(Any, LuaArray<PhysicsEvent>) -> Void):Void;
+
+
     /**     *
      * Requests a ray cast to be performed.
      *
@@ -25,7 +41,9 @@ extern final class Physics
      * do not intersect with ray casts.
      * Which collision objects to hit is filtered by their collision groups and can be configured
      * through `groups`.
-     * The actual ray cast will be performed during the physics-update.
+     * Without options the result is the closest hit. Supplying options returns a list,
+     * containing just the closest hit unless `all` is true. Both forms return null on a miss.
+     * Box2D ignores objects containing the starting point.
      *
      * @param from the world position of the start of the ray
      * @param to the world position of the end of the ray
@@ -33,7 +51,8 @@ extern final class Physics
      * @param options a lua table containing options for the raycast
     * */
     @:pure
-    static function raycast(from:Vector3, to:Vector3, groups:LuaArray<Hash>, ?options:PhysicsRaycastOptions):LuaArray<PhysicsMessageRayCastResponse>;
+    @:overload(function(from:Vector3, to:Vector3, groups:LuaArray<Hash>):Null<PhysicsRaycastHit> {})
+    static function raycast(from:Vector3, to:Vector3, groups:LuaArray<Hash>, options:PhysicsRaycastOptions):Null<LuaArray<PhysicsRaycastHit>>;
 
     /**     *
      * Requests a ray cast to be performed.
@@ -42,7 +61,9 @@ extern final class Physics
      * Collision objects of types kinematic, dynamic and static are tested against. Trigger objects
      * do not intersect with ray casts.
      * Which collision objects to hit is filtered by their collision groups and can be configured through `groups`.
-     * The actual ray cast will be performed during the physics-update.
+     * Without options the result is the closest hit. Supplying options returns a list,
+     * containing just the closest hit unless `all` is true. Both forms return null on a miss.
+     * Box2D ignores objects containing the starting point.
      *
          * If an object is hit, the result will be reported via a `ray_cast_response` message.
          * If there is no object hit, the result will be reported via a `ray_cast_missed` message.
@@ -502,6 +523,47 @@ typedef PhysicsMessageContactPointResponse =
      * The collision group of the own collision object.
     * */
     var own_group:Hash;
+}
+
+typedef PhysicsRaycastHit = {
+    var fraction:Float;
+    var position:Vector3;
+    var normal:Vector3;
+    var id:Hash;
+    var group:Hash;
+}
+
+/** Fields depend on the event type. **/
+typedef PhysicsEvent = {
+    var type:Hash;
+    /** Bodies involved in collision, contact point and trigger events. **/
+    var ?a:PhysicsEventBody;
+    var ?b:PhysicsEventBody;
+    /** Contact point event data. **/
+    var ?distance:Float;
+    var ?applied_impulse:Float;
+    /** True when entering a trigger. **/
+    var ?enter:Bool;
+    /** Request id for raycast hits and misses. **/
+    var ?request_id:Int;
+    /** Raycast hit data. **/
+    var ?fraction:Float;
+    var ?position:Vector3;
+    var ?normal:Vector3;
+    var ?id:Hash;
+    var ?group:Hash;
+}
+
+typedef PhysicsEventBody = {
+    var id:Hash;
+    var group:Hash;
+    /** World position of the instance for collisions or of the contact for contact points. **/
+    var ?position:Vector3;
+    /** Contact point data. **/
+    var ?instance_position:Vector3;
+    var ?normal:Vector3;
+    var ?relative_velocity:Vector3;
+    var ?mass:Float;
 }
 
 /** *

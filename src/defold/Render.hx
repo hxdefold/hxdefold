@@ -110,15 +110,16 @@ extern final class Render {
 	static function enableState(state:RenderState):Void;
 
 	/**
-	 * Enables a texture for a render target.
+	 * Binds a texture to a unit or named sampler. A named sampler takes precedence
+	 * when both bindings refer to the same shader location.
 	 *
-	 * @param unit texture unit to enable texture for
-	 * @param handleOrName render target from which to enable the specified texture unit
-	 * @param bufferType buffer type from which to enable the texture
+	 * @param binding texture unit or sampler name
+	 * @param handleOrName texture handle, render target or named render target resource
+	 * @param bufferType render target attachment, defaults to color attachment 0
 	**/
 	@:native('enable_texture')
-	static function enableTexture(binding:EitherType<Int, HashOrString>, handleOrName:EitherType<RenderTarget, TextureResourceHandle>,
-		bufferType:RenderBufferType):Void;
+	static function enableTexture(binding:EitherType<Int, HashOrString>, handleOrName:EitherType<RenderTarget, EitherType<TextureResourceHandle, HashOrString>>,
+		?bufferType:RenderBufferType):Void;
 
 	/**
 	 * Set or reset a compute program.
@@ -351,8 +352,15 @@ extern final class Render {
 	 *
 	 * @param callback Optional callback function. Omit or set to null to remove listener.
 	**/
-	@:native('set_listener')
-	static function setListener(?callback:RenderContextEvent->Void):Void;
+	static inline function setListener(?callback:RenderContextEvent->Void):Void {
+		setListener_(callback == null ? null : (self, event) -> {
+			untyped __lua__('_G._hxdefold_self_ = {0}', self);
+			callback(event);
+			untyped __lua__('_G._hxdefold_self_ = nil');
+		});
+	}
+
+	@:native('set_listener') private static function setListener_(callback:(Any, RenderContextEvent) -> Void):Void;
 
 	/**
 	 * Sets the render viewport.

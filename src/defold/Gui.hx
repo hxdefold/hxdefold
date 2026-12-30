@@ -15,6 +15,10 @@ import defold.Particlefx.ParticlefxEmitterState;
 **/
 @:native("_G.gui")
 extern final class Gui {
+	/** Overrides the game.project safe area mode for this GUI scene. **/
+	@:native('set_safe_area_mode')
+	static function setSafeAreaMode(mode:GuiSafeAreaMode):Void;
+
 	/**
 	 * Animates a node property.
 	 *
@@ -1477,6 +1481,18 @@ extern enum abstract GuiPlayback({}) {
 	**/
 	@:native('PLAYBACK_ONCE_PINGPONG')
 	var OncePingPong;
+}
+
+@:native("_G.gui")
+extern enum abstract GuiSafeAreaMode(Int) {
+	/** Ignore safe area insets. **/
+	@:native('SAFE_AREA_NONE') var None;
+	/** Apply insets on the long edges only. **/
+	@:native('SAFE_AREA_LONG') var Long;
+	/** Apply insets on the short edges only. **/
+	@:native('SAFE_AREA_SHORT') var Short;
+	/** Apply insets on all edges. **/
+	@:native('SAFE_AREA_BOTH') var Both;
 }
 
 /** *

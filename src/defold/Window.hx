@@ -7,6 +7,13 @@ package defold;
 @:native("_G.window")
 extern final class Window {
 	/**
+	 * Returns the safe rectangle and its insets relative to the window edges.
+	 * On platforms without a safe area the rectangle covers the window and all insets are zero.
+	**/
+	@:native('get_safe_area')
+	static function getSafeArea():WindowSafeArea;
+
+	/**
 	 * This returns the content scale of the current display.
 	 *
 	 * @return The display scale
@@ -65,9 +72,9 @@ extern final class Window {
 	 * @param callback A callback which receives info about window events. Can be null.
 	**/
 	static inline function setListener(callback:(event:WindowEvent, data:WindowEventData) -> Void):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
-		setListener_((self, event, data) -> {
+		setListener_(callback == null ? null : (self, event, data) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
 			callback(event, data);
 			untyped __lua__('_G._hxdefold_self_ = nil');
@@ -188,6 +195,17 @@ extern enum abstract WindowEvent({}) {
 	**/
 	@:native('WINDOW_EVENT_RESIZED')
 	var Resized;
+}
+
+typedef WindowSafeArea = {
+	var x:Int;
+	var y:Int;
+	var width:Int;
+	var height:Int;
+	var inset_left:Int;
+	var inset_top:Int;
+	var inset_right:Int;
+	var inset_bottom:Int;
 }
 
 /** *
