@@ -2,6 +2,7 @@ package defold;
 
 import defold.types.*;
 import defold.types.util.LuaArray;
+import haxe.extern.EitherType;
 
 /** *
  * Functions and messages for controlling sound components and
@@ -129,16 +130,24 @@ extern final class Sound {
 	**/
 	static inline function play(url:HashOrStringOrUrl, ?playProperties:SoundPlayOptions,
 			?completeFunction:(messageId:Hash, message:SoundMessageSoundDone, sender:Url) -> Void):SoundPlayId {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
-		return play_(url, playProperties, completeFunction == null ? null : (self, messageId, message, sender) -> {
+		var options = playProperties == null ? null : {
+			delay: playProperties.delay,
+			gain: playProperties.gain,
+			pan: playProperties.pan,
+			speed: playProperties.speed,
+			start_time: playProperties.startTime,
+			start_frame: playProperties.startFrame
+		};
+		return play_(url, options, completeFunction == null ? null : (self, messageId, message, sender) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
 			completeFunction(messageId, message, sender);
 			untyped __lua__('_G._hxdefold_self_ = nil');
 		});
 	}
 
-	@:native('play') private static function play_(url:HashOrStringOrUrl, ?playProperties:SoundPlayOptions,
+	@:native('play') private static function play_(url:HashOrStringOrUrl, ?playProperties:SoundMessagePlaySound,
 		?completeFunction:(Any, Hash, SoundMessageSoundDone, Url) -> Void):SoundPlayId;
 
 	/**
@@ -152,7 +161,7 @@ extern final class Sound {
 	 * @param gain sound gain between 0 and 1. The final gain of the sound will be a combination of this gain, the group gain and the master gain.
 	**/
 	@:native('set_gain')
-	static function setGain(url:HashOrStringOrUrl, ?gain:Float):Void;
+	static function setGain(url:HashOrStringOrUrl, gain:Float):Void;
 
 	/**
 	 * Set mixer group gain
@@ -184,7 +193,11 @@ extern final class Sound {
 	 * @param url the sound that should stop
 	 * @param properties optional sound stopping options
 	**/
-	static function stop(url:HashOrStringOrUrl, ?properties:SoundStopOptions):Void;
+	static inline function stop(url:HashOrStringOrUrl, ?properties:SoundStopOptions):Void {
+		stop_(url, properties == null ? null : {play_id: properties.playId});
+	}
+
+	@:native('stop') private static function stop_(url:HashOrStringOrUrl, ?properties:{play_id:EitherType<SoundPlayId, Int>}):Void;
 }
 
 /** *
@@ -246,22 +259,20 @@ typedef SoundPlayOptions = {
 	var ?pan:Float;
 
 	/**
-	 * Sound speed where 1.0 is normal speed, 0.5 is half speed and 2.0 is double speed.
-	 * The final speed of the sound will be a multiplication of this speed and the sound speed.
+	 * Sound speed from 0.0 to 50.0, where 1.0 is normal speed, 0.5 is half speed and 2.0 is double speed.
+	 * The final playback speed is the product of this value and the component speed.
 	**/
 	var ?speed:Float;
 
 	/**
 	 * Start offset in seconds where playback should begin.
 	**/
-	@:native('start_time')
 	var ?startTime:Float;
 
 	/**
 	 * Start offset in audio frames where playback should begin.
-	 * Mutually exclusive with start_time.
+	 * A non-zero frame offset takes precedence over startTime.
 	**/
-	@:native('start_frame')
 	var ?startFrame:Int;
 }
 
@@ -269,14 +280,18 @@ typedef SoundPlayOptions = {
  * Data for the `Sound.stop` options.
 **/
 typedef SoundStopOptions = {
-	@:native('play_id')
-	var playId:Int;
+	var playId:EitherType<SoundPlayId, Int>;
 }
 
 /** *
  * Data for the `SoundMessages.play_sound` message.
 **/
 typedef SoundMessagePlaySound = {
+	var ?pan:Float;
+	var ?speed:Float;
+	var ?start_time:Float;
+	var ?start_frame:Int;
+
 	/**
 	 * Delay in seconds before the sound starts playing, default is 0.
 	**/
@@ -356,7 +371,7 @@ final class SoundProperties {
 	static var pan(default, never):Property<Float> = new Property("pan");
 
 	/**
-	 * The speed on the sound-component where `1.0` is normal speed, `0.5` is half speed and `2.0` is double speed.
+	 * The speed on the sound component ranges from `0.0` to `50.0`, where `1.0` is normal speed, `0.5` is half speed and `2.0` is double speed.
 	**/
 	static var speed(default, never):Property<Float> = new Property("speed");
 

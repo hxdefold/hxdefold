@@ -36,7 +36,7 @@ extern final class Tilemap {
 	**/
 	@:pure
 	@:native('get_tile')
-	static function getTile(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int):Int;
+	static function getTile(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int):Null<Int>;
 
 	/**
 	 * Get full tile info at the specified layer and coordinates.
@@ -49,7 +49,7 @@ extern final class Tilemap {
 	**/
 	@:pure
 	@:native('get_tile_info')
-	static function getTileInfo(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int):TilemapTileInfo;
+	static function getTileInfo(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int):Null<TilemapTileInfo>;
 
 	/**
 	 * Get all tile indices for a layer as a table of rows.
@@ -60,7 +60,7 @@ extern final class Tilemap {
 	**/
 	@:pure
 	@:native('get_tiles')
-	static function getTiles(url:HashOrStringOrUrl, layer:HashOrString):lua.Table<Int, lua.Table<Int, Int>>;
+	static function getTiles(url:HashOrStringOrUrl, layer:HashOrString):Null<lua.Table<Int, lua.Table<Int, Int>>>;
 
 	/**
 	 * Reset a shader constant for a tile map.
@@ -118,11 +118,14 @@ extern final class Tilemap {
 	 * @param x x-coordinate of the tile
 	 * @param y y-coordinate of the tile
 	 * @param tile index of new tile to set. 0 resets the cell
-	 * @param hFlipped if the tile should be horizontally flipped
-	 * @param vFlipped if the tile should be vertically flipped
+	 * @param transform optional sum of flip and rotation flags. Flips apply before rotation.
+	 * @param hFlipped legacy horizontal flip flag
+	 * @param vFlipped legacy vertical flip flag
+	 * @return true if the tile was updated
 	**/
 	@:native('set_tile')
-	static function setTile(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int, tile:Int, ?hFlipped:Bool, ?vFlipped:Bool):Void;
+	@:overload(function(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int, tile:Int, hFlipped:Bool, ?vFlipped:Bool):Bool {})
+	static function setTile(url:HashOrStringOrUrl, layer:HashOrString, x:Int, y:Int, tile:Int, ?transform:Int):Bool;
 
 	/**
 	 * Sets the visibility of the tilemap layer.
@@ -158,6 +161,15 @@ extern final class Tilemap {
 	 * number of rows in the tile map
 	**/
 	var h:Int;
+}
+
+@:native("_G.tilemap")
+extern enum abstract TilemapTransform(Int) to Int {
+	@:native('H_FLIP') var HFlip;
+	@:native('V_FLIP') var VFlip;
+	@:native('ROTATE_90') var Rotate90;
+	@:native('ROTATE_180') var Rotate180;
+	@:native('ROTATE_270') var Rotate270;
 }
 
 /** *

@@ -20,25 +20,19 @@ extern final class LiveUpdate {
 	 * @return reference to the Manifest that is currently loaded
 	**/
 	@:native('get_current_manifest')
+	@:deprecated("Use LiveUpdate.addMount for archive-based Live Update.")
 	static function getCurrentManifest():LiveUpdateManifestReference;
 
 	/**
-	 * Create, verify, and store a manifest to device.
-	 *
-	 * Create a new manifest from a buffer. The created manifest is verified
-	 * by ensuring that the manifest was signed using the bundled public/private
-	 * key-pair during the bundle process and that the manifest supports the current
-	 * running engine version. Once the manifest is verified it is stored on device.
-	 * The next time the engine starts (or is rebooted) it will look for the stored
-	 * manifest before loading resources. Storing a new manifest allows the
-	 * developer to update the game, modify existing resources, or add new
-	 * resources to the game through LiveUpdate.
+	 * Stores a manifest on the device after checking its supported engine versions.
+	 * The legacy pipeline no longer verifies signatures.
 	 *
 	 * @param manifest_buffer the binary data that represents the manifest
 	 * @param callback the callback function executed once the engine has attempted to store the manifest.
 	**/
+	@:deprecated("Use LiveUpdate.addMount for archive-based Live Update.")
 	static inline function storeManifest(manifest_buffer:String, callback:(status:LiveUpdateStatus) -> Void):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
 		storeManifest_(manifest_buffer, (self, status) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
@@ -53,20 +47,21 @@ extern final class LiveUpdate {
 	 * Stores a zip file and uses it for live update content. The path is renamed and stored in the (internal) live update location.
 	 *
 	 * @param path the path to the original file on disc
-	 * @param callback the callback function executed after the storage has completed
+	 * @param callback the callback receiving the archive path and success flag after storage completes
 	 * @param options optional table with extra parameters
 	**/
-	static inline function storeArchive(path:String, callback:(status:LiveUpdateStatus) -> Void, ?options:LiveUpdateStoreArchiveOptions):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+	@:deprecated("Use LiveUpdate.addMount for archive-based Live Update.")
+	static inline function storeArchive(path:String, callback:(path:String, success:Bool) -> Void, ?options:LiveUpdateStoreArchiveOptions):Void {
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
-		storeArchive_(path, (self, status) -> {
+		storeArchive_(path, (self, path, success) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
-			callback(status);
+			callback(path, success);
 			untyped __lua__('_G._hxdefold_self_ = nil');
 		}, options);
 	}
 
-	@:native('store_archive') private static function storeArchive_(path:String, callback:(self:Any, status:LiveUpdateStatus) -> Void,
+	@:native('store_archive') private static function storeArchive_(path:String, callback:(self:Any, path:String, success:Bool) -> Void,
 		?options:LiveUpdateStoreArchiveOptions):Void;
 
 	/**
@@ -76,6 +71,7 @@ extern final class LiveUpdate {
 	**/
 	@:pure
 	@:native('is_using_liveupdate_data')
+	@:deprecated("Use LiveUpdate.addMount for archive-based Live Update.")
 	static function isUsingLiveupdateData():Bool;
 
 	/**
@@ -93,9 +89,9 @@ extern final class LiveUpdate {
 	/**
 	 * Add a resource to the data archive and runtime index.
 	 *
-	 * The resource will be verified internally before being added to the data archive.
+	 * The legacy resource workflow requires the resource entry in the bundled manifest.
 	 *
-	 * @param manifestReference The manifest to check against.
+	 * @param manifestReference Legacy manifest identifier, ignored by the engine.
 	 * @param data The resource data that should be stored.
 	 * @param hexdigest The expected hash for the resource, retrieved through collectionproxy.missing_resources.
 	 * @param callback  The callback function that is executed once the engine has been attempted to store
@@ -104,9 +100,10 @@ extern final class LiveUpdate {
 	 	* `hexdigest` The hexdigest of the resource.
 	 	* `status` Whether or not the resource was successfully stored.
 	**/
+	@:deprecated("Use LiveUpdate.addMount for archive-based Live Update.")
 	static inline function storeResource(manifestReference:LiveUpdateManifestReference, data:String, hexdigest:String,
 			callback:(hexdigest:String, status:Bool) -> Void):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
 		storeResource_(manifestReference, data, hexdigest, (self, hexdigest, status) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
@@ -167,7 +164,7 @@ extern abstract LiveUpdateManifestReference(Int) {}
 @:native("_G.liveupdate")
 extern enum abstract LiveUpdateStatus({}) {
 	/**
-	 * Mismatch between between expected bundled resources and actual bundled resources.
+	 * Mismatch between expected bundled resources and actual bundled resources.
 	 * The manifest expects a resource to be in the bundle, but it was not found in the bundle.
 	 * This is typically the case when a non-excluded resource was modified between publishing the bundle and publishing the manifest.
 	**/
@@ -195,6 +192,13 @@ extern enum abstract LiveUpdateStatus({}) {
 	@:native('LIVEUPDATE_OK')
 	var Ok;
 
+	@:native('LIVEUPDATE_INVALID_HEADER') var InvalidHeader;
+	@:native('LIVEUPDATE_MEM_ERROR') var MemError;
+	@:native('LIVEUPDATE_IO_ERROR') var IoError;
+	@:native('LIVEUPDATE_INVAL') var Inval;
+	@:native('LIVEUPDATE_NOT_INITIALIZED') var NotInitialized;
+	@:native('LIVEUPDATE_UNKNOWN') var Unknown;
+
 	/**
 	 * Mismatch between scheme used to load resources.
 	 * Resources are loaded with a different scheme than from manifest, for example over HTTP or directly from file.
@@ -221,7 +225,7 @@ extern enum abstract LiveUpdateStatus({}) {
 **/
 typedef LiveUpdateStoreArchiveOptions = {
 	/**
-	 * If archive should be verified as well as stored (defaults to `true`).
+	 * Check the archive for engine version compatibility. Defaults to `true`.
 	**/
 	var ?verify:Bool;
 }

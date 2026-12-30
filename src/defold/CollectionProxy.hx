@@ -15,21 +15,20 @@ extern final class CollectionProxy {
 	/**
 	 * Return an indexed table of missing resources for a collection proxy.
 	 *
-	 * Each entry is a hexadecimal string that represents the data of the specific
-	 * resource. This representation corresponds with the filename for each
-	 * individual resource that is exported when you bundle an application with
-	 * LiveUpdate functionality. It should be considered good practise to always
-	 * check whether or not there are any missing resources in a collection proxy
-	 * before attempting to load the collection proxy.
+	 * Requires excluded resource entries in the main manifest. By default,
+	 * `liveupdate.exclude_entries_from_main_manifest` strips those entries.
 	 *
 	 * @param collectionProxy the collection proxy to check for missing resources.
 	 * @return the missing resources
 	**/
+	@:deprecated("Use CollectionProxy.getResources to check mounted resources.")
 	@:native('missing_resources')
 	static function missingResources(collectionProxy:Url):LuaArray<String>;
 
 	/**
 	 * Returns an indexed table of resources for a collection proxy.
+	 * With excluded entries stripped from the main manifest, an empty table indicates
+	 * that the collection is unavailable in the mounted archives.
 	 * Each entry is a hexadecimal string that represents the data of the specific resource.
 	 * This representation corresponds with the filename for each individual resource that is exported when you bundle an application with LiveUpdate functionality.
 	 *

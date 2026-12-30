@@ -110,7 +110,7 @@ extern final class Render {
 	static function enableState(state:RenderState):Void;
 
 	/**
-	 * Binds a texture to a unit or named sampler. A named sampler takes precedence
+	 * Binds a texture to a unit or named sampler. A draw call can use up to 16 texture units. A named sampler takes precedence
 	 * when both bindings refer to the same shader location.
 	 *
 	 * @param binding texture unit or sampler name
@@ -295,21 +295,21 @@ extern final class Render {
 	 * Sets a render target. Subsequent draw operations will be to the
 	 * render target until it is replaced by a subsequent call to set_render_target.
 	 *
-	 * @param renderarget render target to set. `RenderTarget.Default` to set the default render target
+	 * @param renderTarget render target to set. `RenderTarget.Default` to set the default render target
 	 * @param options optional table with behaviour parameters
 	**/
 	@:native('set_render_target')
-	static function setRenderTarget(renderarget:EitherType<RenderTarget, HashOrString>, ?options:SetRenderTargetOptions):Void;
+	static function setRenderTarget(renderTarget:EitherType<RenderTarget, HashOrString>, ?options:SetRenderTargetOptions):Void;
 
 	/**
-	 * Sets the render target size.
+	 * Sets the render target size. Non-positive dimensions raise a Lua error.
 	 *
-	 * @param renderarget render target to set size for
+	 * @param renderTarget render target to set size for
 	 * @param width new render target width
 	 * @param height new render target height
 	**/
 	@:native('set_render_target_size')
-	static function setRenderTargetSize(renderarget:EitherType<RenderTarget, HashOrString>, width:Int, height:Int):Void;
+	static function setRenderTargetSize(renderTarget:EitherType<RenderTarget, HashOrString>, width:Int, height:Int):Void;
 
 	/**
 	 * Sets the stencil test function.

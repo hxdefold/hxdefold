@@ -7,6 +7,17 @@ package defold;
 @:native("_G.profiler")
 extern final class Profiler {
 	/**
+	 * Starts a profile scope. Close it with `scopeEnd` in the same frame.
+	 * Unclosed scopes are reported and closed automatically at the end of the frame.
+	**/
+	@:native('scope_begin')
+	static function scopeBegin(name:String):Void;
+
+	/** Ends the current profile scope. Raises a Lua error if no scope is open. **/
+	@:native('scope_end')
+	static function scopeEnd():Void;
+
+	/**
 	 * Creates and shows or hides and destroys the on-sceen profiler ui
 	 *
 	 * The profiler is a real-time tool that shows the numbers of milliseconds spent

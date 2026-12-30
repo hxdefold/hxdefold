@@ -146,7 +146,8 @@ class SpriteProperties {
 	static var sizeY(default, never) = new Property<Float>("size.y");
 
 	/**
-	 * The image used when rendering the sprite.
+	 * The image used when rendering the sprite. If the current animation is missing
+	 * from a replacement atlas, the sprite switches to its first animation.
 	 *
 	 * You can set/get the image for a specific sampler by passing an options table with a `key` field to `go.set`/`go.get`:
 	 * - `go.set("#sprite", "image", myAtlas, { key: "tex1" })`
