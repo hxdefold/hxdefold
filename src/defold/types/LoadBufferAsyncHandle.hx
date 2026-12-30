@@ -1,4 +1,4 @@
 package defold.types;
 
 
-extern abstract LoadBufferAsyncHandle({}) {}
+extern abstract LoadBufferAsyncHandle(Int) {}

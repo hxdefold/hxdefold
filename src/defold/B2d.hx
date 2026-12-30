@@ -76,6 +76,7 @@ extern class B2Body {
 
 	/** Box2D v3. Creates a shape and returns its information and handle. **/
 	@:native('create_shape')
+	@:overload(function(body:B2Body, definition:B2InlineShapeDefinition):B2ShapeInfo {})
 	static function createShape(body:B2Body, definition:B2ShapeDefinition):B2ShapeInfo;
 
 	/** Box2D v2. Destroy a fixture from a body. **/
@@ -602,51 +603,51 @@ extern final class B2Fixture {
 extern final class B2Joint {
 	/** Create a distance joint. **/
 	@:native('create_distance')
-	static function createDistance(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createDistance(bodyA:B2Body, bodyB:B2Body, ?definition:B2DistanceJointDefinition):B2Joint;
 
 	/** Box2D v3. Create a filter joint. **/
 	@:native('create_filter')
-	static function createFilter(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createFilter(bodyA:B2Body, bodyB:B2Body, ?definition:B2FilterJointDefinition):B2Joint;
 
 	/** Box2D v2. Create a friction joint. **/
 	@:native('create_friction')
-	static function createFriction(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createFriction(bodyA:B2Body, bodyB:B2Body, ?definition:B2FrictionJointDefinition):B2Joint;
 
 	/** Box2D v2. Create a gear joint. **/
 	@:native('create_gear')
-	static function createGear(joint1:B2Joint, joint2:B2Joint, ?definition:B2JointDefinition):B2Joint;
+	static function createGear(joint1:B2Joint, joint2:B2Joint, ?definition:B2GearJointDefinition):B2Joint;
 
 	/** Box2D v3. Create a motor joint. **/
 	@:native('create_motor')
-	static function createMotor(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createMotor(bodyA:B2Body, bodyB:B2Body, ?definition:B2MotorJointDefinition):B2Joint;
 
 	/** Create a mouse joint. **/
 	@:native('create_mouse')
-	static function createMouse(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createMouse(bodyA:B2Body, bodyB:B2Body, ?definition:B2MouseJointDefinition):B2Joint;
 
 	/** Create a prismatic joint. **/
 	@:native('create_prismatic')
-	static function createPrismatic(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createPrismatic(bodyA:B2Body, bodyB:B2Body, ?definition:B2PrismaticJointDefinition):B2Joint;
 
 	/** Box2D v2. Create a pulley joint. **/
 	@:native('create_pulley')
-	static function createPulley(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createPulley(bodyA:B2Body, bodyB:B2Body, ?definition:B2PulleyJointDefinition):B2Joint;
 
 	/** Create a revolute joint. **/
 	@:native('create_revolute')
-	static function createRevolute(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createRevolute(bodyA:B2Body, bodyB:B2Body, ?definition:B2RevoluteJointDefinition):B2Joint;
 
 	/** Box2D v2. Create a rope joint. **/
 	@:native('create_rope')
-	static function createRope(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createRope(bodyA:B2Body, bodyB:B2Body, ?definition:B2RopeJointDefinition):B2Joint;
 
 	/** Create a weld joint. **/
 	@:native('create_weld')
-	static function createWeld(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createWeld(bodyA:B2Body, bodyB:B2Body, ?definition:B2WeldJointDefinition):B2Joint;
 
 	/** Create a wheel joint. **/
 	@:native('create_wheel')
-	static function createWheel(bodyA:B2Body, bodyB:B2Body, ?definition:B2JointDefinition):B2Joint;
+	static function createWheel(bodyA:B2Body, bodyB:B2Body, ?definition:B2WheelJointDefinition):B2Joint;
 
 	/** Destroy a joint created by b2d.joint. **/
 	static function destroy(joint:B2Joint):Void;
@@ -1416,6 +1417,18 @@ typedef B2FixtureDefinition = {
 	var ?friction:Float;
 	var ?restitution:Float;
 	var ?sensor:Bool;
+	var ?is_sensor:Bool;
+	var ?filter:B2Filter;
+}
+
+typedef B2InlineShapeDefinition = {
+	> B2Geometry,
+	var ?density:Float;
+	var ?friction:Float;
+	var ?restitution:Float;
+	var ?material:Int;
+	var ?sensor:Bool;
+	var ?is_sensor:Bool;
 	var ?filter:B2Filter;
 }
 
@@ -1576,43 +1589,143 @@ typedef B2Counters = {
 	var color_counts:LuaArray<Int>;
 }
 
-/** Optional fields for joint creation. The applicable fields depend on the joint type and backend. **/
-typedef B2JointDefinition = {
-	var ?collide_connected:Bool;
+typedef B2DistanceJointDefinition = {
 	var ?local_anchor_a:Vector3;
 	var ?local_anchor_b:Vector3;
 	var ?length:Float;
-	var ?frequency:Float;
+	var ?min_length:Float;
+	var ?max_length:Float;
+	var ?enable_spring:Bool;
 	var ?hertz:Float;
-	var ?damping:Float;
+	var ?frequency:Float;
 	var ?damping_ratio:Float;
+	var ?damping:Float;
+	var ?enable_limit:Bool;
+	var ?enable_motor:Bool;
+	var ?max_motor_force:Float;
+	var ?motor_speed:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2MouseJointDefinition = {
 	var ?target:Vector3;
 	var ?max_force:Float;
+	var ?hertz:Float;
+	var ?frequency:Float;
+	var ?damping_ratio:Float;
+	var ?damping:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2PrismaticJointDefinition = {
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
 	var ?local_axis_a:Vector3;
 	var ?reference_angle:Float;
+	var ?enable_spring:Bool;
+	var ?hertz:Float;
+	var ?frequency:Float;
+	var ?damping_ratio:Float;
+	var ?damping:Float;
 	var ?enable_limit:Bool;
 	var ?lower_translation:Float;
 	var ?upper_translation:Float;
 	var ?enable_motor:Bool;
 	var ?max_motor_force:Float;
 	var ?motor_speed:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2RevoluteJointDefinition = {
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
+	var ?reference_angle:Float;
+	var ?enable_spring:Bool;
+	var ?hertz:Float;
+	var ?frequency:Float;
+	var ?damping_ratio:Float;
+	var ?damping:Float;
+	var ?enable_limit:Bool;
 	var ?lower_angle:Float;
 	var ?upper_angle:Float;
+	var ?enable_motor:Bool;
 	var ?max_motor_torque:Float;
-	var ?max_torque:Float;
-	var ?max_length:Float;
-	var ?ground_anchor_a:Vector3;
-	var ?ground_anchor_b:Vector3;
-	var ?length_a:Float;
-	var ?length_b:Float;
-	var ?ratio:Float;
-	var ?min_length:Float;
-	var ?enable_spring:Bool;
+	var ?motor_speed:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2WeldJointDefinition = {
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
+	var ?reference_angle:Float;
+	var ?hertz:Float;
+	var ?frequency:Float;
+	var ?damping_ratio:Float;
+	var ?damping:Float;
 	var ?linear_hertz:Float;
 	var ?angular_hertz:Float;
 	var ?linear_damping_ratio:Float;
 	var ?angular_damping_ratio:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2WheelJointDefinition = {
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
+	var ?local_axis_a:Vector3;
+	var ?enable_spring:Bool;
+	var ?hertz:Float;
+	var ?frequency:Float;
+	var ?damping_ratio:Float;
+	var ?damping:Float;
+	var ?enable_limit:Bool;
+	var ?lower_translation:Float;
+	var ?upper_translation:Float;
+	var ?enable_motor:Bool;
+	var ?max_motor_torque:Float;
+	var ?motor_speed:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2FrictionJointDefinition = {
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
+	var ?max_force:Float;
+	var ?max_torque:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2RopeJointDefinition = {
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
+	var ?max_length:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2PulleyJointDefinition = {
+	var ?ground_anchor_a:Vector3;
+	var ?ground_anchor_b:Vector3;
+	var ?local_anchor_a:Vector3;
+	var ?local_anchor_b:Vector3;
+	var ?length_a:Float;
+	var ?length_b:Float;
+	var ?ratio:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2GearJointDefinition = {
+	var ?ratio:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2MotorJointDefinition = {
 	var ?linear_offset:Vector3;
 	var ?angular_offset:Float;
+	var ?max_force:Float;
+	var ?max_torque:Float;
 	var ?correction_factor:Float;
+	var ?collide_connected:Bool;
+}
+
+typedef B2FilterJointDefinition = {
 }

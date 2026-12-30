@@ -202,6 +202,7 @@ extern final class Render {
 	 * The current limit to the number of tags that can be defined is `64`.
 	 *
 	 * @param predicates table of tags that the predicate should match (table).
+	 * @param sampleCount samples per pixel for all attachments. Defaults to 1. The adapter normalizes the count.
 	 * @return new predicate
 	**/
 	static function predicate(predicates:LuaArray<HashOrString>):RenderPredicate;
@@ -211,8 +212,14 @@ extern final class Render {
 	 *
 	 * Creates a new render target according to the supplied specification table.
 	**/
+	static inline function renderTarget(parameters:lua.Table<RenderBufferType, RenderTargetParameters>, ?sampleCount:Int):RenderTarget {
+		if (sampleCount != null)
+			untyped __lua__("{0}.sample_count = {1}", parameters, sampleCount);
+		return renderTarget_(parameters);
+	}
+
 	@:native('render_target')
-	static function renderTarget(parameters:lua.Table<RenderBufferType, RenderTargetParameters>):RenderTarget;
+	private static function renderTarget_(parameters:lua.Table<RenderBufferType, RenderTargetParameters>):RenderTarget;
 
 	/**
 	 * Sets the blending function.
@@ -301,7 +308,7 @@ extern final class Render {
 	 * @param options optional table with behaviour parameters
 	**/
 	@:native('set_render_target')
-	static function setRenderTarget(renderTarget:EitherType<RenderTarget, HashOrString>, ?options:SetRenderTargetOptions):Void;
+	static function setRenderTarget(?renderTarget:EitherType<RenderTarget, HashOrString>, ?options:SetRenderTargetOptions):Void;
 
 	/**
 	 * Sets the render target size. Non-positive dimensions raise a Lua error.
@@ -641,6 +648,7 @@ typedef RenderTargetParameters = {
 	var ?mag_filter:RenderFilter;
 	var ?u_wrap:RenderWrap;
 	var ?v_wrap:RenderWrap;
+	var ?w_wrap:RenderWrap;
 	var ?flags:RenderTargetFlags;
 }
 
@@ -728,7 +736,7 @@ typedef SetRenderTargetOptions = {
 	 * Default is all non-transient. Be aware that some hardware uses a combined depth stencil buffer and when this is the case both are considered non-transient if exclusively selected!
 	 * A buffer type defined that doesn't exist in the render target is silently ignored
 	**/
-	var transient:LuaArray<RenderBufferType>;
+	var ?transient:LuaArray<RenderBufferType>;
 }
 
 typedef RenderDrawOptions = {
@@ -743,7 +751,7 @@ typedef RenderDrawOptions = {
 	var ?frustum_planes:RenderDrawFrustumPlanes;
 
 	/**
-	 * Constants to use while rendering
+	 * Constants are captured when the draw is submitted.
 	**/
 	var ?constants:RenderConstantBuffer;
 
@@ -768,7 +776,7 @@ typedef RenderDebugDrawOptions = {
  * Options for Render.dispatch_compute
 **/
 typedef RenderComputeOptions = {
-	/** Optional constants buffer */
+	/** Optional constants buffer. Values are captured when the dispatch is submitted. */
 	var ?constants:RenderConstantBuffer;
 }
 

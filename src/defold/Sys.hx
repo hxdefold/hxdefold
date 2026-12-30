@@ -248,7 +248,7 @@ extern final class Sys {
 	 * @return a boolean indicating if the url could be opened or not
 	**/
 	@:native('open_url')
-	static function openUrl(url:String):Bool;
+	static function openUrl(url:String, ?attributes:{?target:String}):Bool;
 
 	/**
 	 * Saves a lua table to a file stored on disk.
@@ -310,10 +310,10 @@ extern final class Sys {
 	 * If a directory is included in the resource list, all files and directories in that directory is recursively included: For example "main/data/,assets/level_data.json".
 	 *
 	 * @param path the path to load the buffer from
-	 * @return lua table with deserialized data
+	 * @return buffer containing the loaded bytes
 	**/
 	@:native('load_buffer')
-	static function loadBuffer(path:String):lua.Table.AnyTable;
+	static function loadBuffer(path:String):defold.types.Buffer;
 
 	/**
 	 * This function will first try to load the resource from any of the mounted resource locations and return the data if any matching entries found.
@@ -324,17 +324,17 @@ extern final class Sys {
 	 * @param path the path to load the buffer from
 	**/
 	static inline function loadBufferAsync(path:String, statusCallback:LoadBufferAsyncCallback):LoadBufferAsyncHandle {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
-		return loadBufferAsync_(path, (self, status, buffer) -> {
+		return loadBufferAsync_(path, (self, requestId, result) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
-			statusCallback(status, buffer);
+			statusCallback(result.status, result.buffer);
 			untyped __lua__('_G._hxdefold_self_ = nil');
 		});
 	}
 
 	@:native('load_buffer_async') static private function loadBufferAsync_(path:String,
-		statusCallback:(Any, LoadBufferStatus, Null<lua.Table.AnyTable>) -> Void):LoadBufferAsyncHandle;
+		statusCallback:(Any, LoadBufferAsyncHandle, LoadBufferResult) -> Void):LoadBufferAsyncHandle;
 }
 
 /** *
@@ -586,12 +586,12 @@ typedef SysSysInfo = {
 	/**
 	 * Only available on iOS and Android.
 	**/
-	var device_model:String;
+	var ?device_model:String;
 
 	/**
 	 * Only available on iOS and Android.
 	**/
-	var manufacturer:String;
+	var ?manufacturer:String;
 
 	/**
 	 * The system OS name: "Darwin", "Linux", "Windows", "HTML5", "Android" or "iPhone OS"
@@ -609,7 +609,7 @@ typedef SysSysInfo = {
 	var api_version:String;
 
 	/**
-	 * Two character ISO-639 format, i.e. "en".
+	 * Language code, for example "zh" for zh-Hans-AU.
 	**/
 	var language:String;
 
@@ -620,7 +620,7 @@ typedef SysSysInfo = {
 	var device_language:String;
 
 	/**
-	 * Two character ISO-3166 format, i.e. "US".
+	 * Territory code, for example "AU" for zh-Hans-AU. Encoding and locale modifiers are excluded.
 	**/
 	var territory:String;
 
@@ -632,12 +632,12 @@ typedef SysSysInfo = {
 	/**
 	 * "identifierForVendor" on iOS, "android_id" on Android.
 	**/
-	var device_ident:String;
+	var ?device_ident:String;
 
 	/**
 	 * The HTTP user agent, i.e. "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_3) AppleWebKit/602.4.8 (KHTML, like Gecko) Version/10.0.3 Safari/602.4.8"
 	**/
-	var user_agent:String;
+	var ?user_agent:String;
 }
 
 typedef GetSysInfoOptions = {
@@ -677,7 +677,12 @@ typedef ErrorHandlerCallback = (source:String, message:String, traceback:String)
  * The callback for the `Sys.loadBufferAsync` function.
  *
  * @param status the status of the request
- * @param buffer If the request was successfull, this will contain the request payload in a buffer object, and nil otherwise.
+ * @param buffer If the request was successful, this will contain the request payload in a buffer object, and nil otherwise.
  *               Make sure to check the status before doing anything with the buffer value!
 **/
-typedef LoadBufferAsyncCallback = (status:LoadBufferStatus, buffer:Null<lua.Table.AnyTable>) -> Void;
+typedef LoadBufferAsyncCallback = (status:LoadBufferStatus, buffer:Null<defold.types.Buffer>) -> Void;
+
+typedef LoadBufferResult = {
+	var status:LoadBufferStatus;
+	var ?buffer:defold.types.Buffer;
+}

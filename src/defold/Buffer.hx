@@ -5,12 +5,25 @@ import defold.types.BufferData;
 import defold.types.BufferStream;
 import defold.types.HashOrString;
 
+@:multiReturn extern final class BufferMetadata {
+    var values:Null<LuaArray<Float>>;
+    var type:Null<BufferStreamType>;
+}
+
 /** *
  * Functions for manipulating buffers and streams.
 * */
 @:native("_G.buffer")
 extern final class Buffer
 {
+    /** Sets numeric metadata. Updates must use the original element count and type. **/
+    @:native('set_metadata')
+    static function setMetadata(buffer:defold.types.Buffer, name:HashOrString, values:LuaArray<Float>, type:BufferStreamType):Void;
+
+    /** Returns the metadata values and type, both null if the entry is missing. **/
+    @:native('get_metadata')
+    static function getMetadata(buffer:defold.types.Buffer, name:HashOrString):BufferMetadata;
+
     /**     *
      * Copy all data streams from one buffer to another, element wise.
      *
@@ -61,7 +74,7 @@ extern final class Buffer
      * @return the buffer data as a Lua string
     * */
     @:native('get_bytes')
-    static function getBytes(buffer:defold.types.Buffer, stream_name:HashOrString):BufferData;
+    static function getBytes(buffer:defold.types.Buffer, ?stream_name:HashOrString):BufferData;
 
     /**     *
      * Get a specified stream from a buffer.

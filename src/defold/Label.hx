@@ -1,6 +1,24 @@
 package defold;
 
 import defold.types.*;
+import defold.types.util.LuaArray;
+import defold.Font.TextLayoutObject;
+
+@:publicFields
+class LabelMessages {
+    /** The pointer entered a link. **/
+    static var text_object_hovered(default, never) = new Message<LabelTextObjectEvent>("text_object_hovered");
+    /** The pointer left a link. **/
+    static var text_object_unhovered(default, never) = new Message<LabelTextObjectEvent>("text_object_unhovered");
+    /** A link was clicked. **/
+    static var text_object_clicked(default, never) = new Message<LabelTextObjectEvent>("text_object_clicked");
+}
+
+typedef LabelTextObjectEvent = {
+    var id:Hash;
+    var type:Hash;
+    var src:String;
+}
 
 /** *
  * Functions to manipulate a label component.
@@ -10,6 +28,13 @@ import defold.types.*;
 @:native("_G.label")
 extern final class Label
 {
+    /**
+     * Returns the links and sprites in the current layout in source order.
+     * Sprites reserve their explicit dimensions or a one-em square.
+    **/
+    @:native('get_layout_objects')
+    static function getLayoutObjects(url:HashOrStringOrUrl):LuaArray<TextLayoutObject>;
+
 
     /**     *
      * Gets the text from a label component
@@ -18,6 +43,7 @@ extern final class Label
     * */
     @:pure
     @:native('get_text')
+    @:deprecated("Use Go.get with LabelProperties.text.")
     static function getText(url:HashOrStringOrUrl): String;
 
     /**     *
@@ -27,7 +53,8 @@ extern final class Label
      * @param text the text
     * */
     @:native('set_text')
-    static function setText(url:UrlOrString, text:HashOrString):Void;
+    @:deprecated("Use Go.set with LabelProperties.text.")
+    static function setText(url:HashOrStringOrUrl, text:String):Void;
 }
 
 /** *
@@ -36,6 +63,9 @@ extern final class Label
 @:publicFields
 class LabelProperties
 {
+    /** Label text, including rich-text markup. **/
+    static var text(default, never) = new Property<String>("text");
+
     /**     *
      * The color of the label.
     * */

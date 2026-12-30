@@ -10,11 +10,19 @@ import defold.types.util.LuaArray;
 **/
 @:native("_G.font")
 extern final class Font {
-	/** Associates a .ttf resource with a .fontc resource and increases its reference count. **/
+	/**
+	 * Replaces the render properties and effects of a named rich-text style.
+	 * Supply opening tags only. Existing decorations such as the default link underline
+	 * are retained. The built-in link styles are `link`, `link:hover` and `link:active`.
+	**/
+	@:native('set_style')
+	static function setStyle(fontc:HashOrString, name:String, style:String):Void;
+
+	/** Associates a .ttf or .otf resource with a .fontc resource and increases its reference count. **/
 	@:native('add_font')
 	static function addFont(fontc:HashOrString, ttf:HashOrString):Void;
 
-	/** Detaches a .ttf resource from a .fontc resource and decreases its reference count. **/
+	/** Detaches a .ttf or .otf resource from a .fontc resource and decreases its reference count. **/
 	@:native('remove_font')
 	static function removeFont(fontc:HashOrString, ttf:HashOrString):Void;
 
@@ -41,6 +49,22 @@ extern final class Font {
 
 	@:native('prewarm_text') private static function prewarmText_(fontc:HashOrString, text:String,
 		?callback:(Any, FontRequestId, Bool, Null<String>) -> Void):FontRequestId;
+}
+
+/** A link or sprite in a rich-text layout. Coordinates locate the lower-left corner
+ * relative to the upper-left layout origin. Offsets and lengths count UTF-32 code points.
+**/
+typedef TextLayoutObject = {
+	var type:String;
+	var id:Hash;
+	/** Zero-based offset. **/
+	var text_offset:Int;
+	var text_length:Int;
+	var x:Float;
+	var y:Float;
+	var width:Float;
+	var height:Float;
+	var attributes:lua.Table<String, String>;
 }
 
 typedef FontInfo = {

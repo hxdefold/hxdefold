@@ -3,6 +3,8 @@ package defold;
 import defold.Image.ImageType;
 import haxe.extern.EitherType;
 import defold.types.*;
+import defold.types.util.LuaArray;
+import defold.Font.TextLayoutObject;
 import defold.Go.GoAnimatedProperty;
 import defold.Particlefx.ParticlefxEmitterState;
 
@@ -15,6 +17,10 @@ import defold.Particlefx.ParticlefxEmitterState;
 **/
 @:native("_G.gui")
 extern final class Gui {
+	/** Returns links and sprites in the text node’s current layout in source order. **/
+	@:native('get_layout_objects')
+	static function getLayoutObjects(node:GuiNode):LuaArray<TextLayoutObject>;
+
 	/** Overrides the game.project safe area mode for this GUI scene. **/
 	@:native('set_safe_area_mode')
 	static function setSafeAreaMode(mode:GuiSafeAreaMode):Void;
@@ -808,14 +814,25 @@ extern final class Gui {
 	 * Play node flipbook animation.
 	 *
 	 * Play flipbook animation on a box or pie node. The current node texture must contain the animation.
+	 * The offset selects the frame even for static animations. Backward playback starts
+	 * on the correct frame immediately, including when chained from a completion callback.
 	 *
 	 * @param node node to set animation for
 	 * @param animation animation id
 	 * @param completeFunction function to call when the animation has completed
 	 * @param playProperties optional table with properties
 	**/
-	@:native('play_flipbook')
-	static function playFlipbook(node:GuiNode, animation:HashOrString, ?completeFunction:Void->Void, ?playProperties:GuiPlayFlipbookProperties):Void;
+	static inline function playFlipbook(node:GuiNode, animation:HashOrString, ?completeFunction:Void->Void,
+			?playProperties:GuiPlayFlipbookProperties):Void {
+		playFlipbook_(node, animation, completeFunction == null ? null : (self, node) -> {
+			untyped __lua__('_G._hxdefold_self_ = {0}', self);
+			completeFunction();
+			untyped __lua__('_G._hxdefold_self_ = nil');
+		}, playProperties);
+	}
+
+	@:native('play_flipbook') private static function playFlipbook_(node:GuiNode, animation:HashOrString,
+		?completeFunction:(Any, GuiNode) -> Void, ?playProperties:GuiPlayFlipbookProperties):Void;
 
 	/**
 	 * Plays the paricle fx for a gui node
@@ -1015,7 +1032,7 @@ extern final class Gui {
 	 * @param options options table, e.g. { key = "my_texture" }
 	**/
 	@:native('set')
-	static function setTextures(url:Url, property:String, resource:HashOrString, options:lua.Table<String, Dynamic>):Void;
+	static function setTextures(url:Url, property:String, resource:Null<HashOrString>, options:GuiPropertyOptions):Void;
 
 	/**
 	 * Sets the id of the specified node.
@@ -2107,12 +2124,12 @@ typedef GuiPlaySpineProperties = {
 	/**
 	 * The normalized initial value of the animation cursor when the animation starts playing.
 	**/
-	var offset:Float;
+	var ?offset:Float;
 
 	/**
 	 * The rate with which the animation will be played. Must be positive.
 	**/
-	var playback_rate:Float;
+	var ?playback_rate:Float;
 }
 
 /** *
@@ -2122,12 +2139,12 @@ typedef GuiPlayFlipbookProperties = {
 	/**
 	 * The normalized initial value of the animation cursor when the animation starts playing
 	**/
-	var offset:Float;
+	var ?offset:Float;
 
 	/**
 	 * The rate with which the animation will be played. Must be positive.
 	**/
-	var playback_rate:Float;
+	var ?playback_rate:Float;
 }
 
 /** *

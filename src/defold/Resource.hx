@@ -107,7 +107,7 @@ extern final class Resource {
 	**/
 	@:pure
 	@:native('get_render_target_info')
-	static function getRenderTargetInfo(path:EitherType<HashOrString, Int>):ResourceRenderTargetInfo;
+	static function getRenderTargetInfo(path:EitherType<HashOrString, defold.Render.RenderTarget>):ResourceRenderTargetInfo;
 
 	/**
 	 * This function creates a new atlas resource that can be used in the same way as any atlas created during build time.
@@ -253,8 +253,12 @@ extern final class Resource {
 	 * @param table A table containing info about how to create the texture
 	 * @return The texture resource path hash
 	**/
+	static inline function createTexture(path:String, table:ResourceCreateTextureInfo, ?buffer:Buffer):Hash {
+		return createTexture_(path, table, buffer == null ? table.buffer : buffer);
+	}
+
 	@:native('create_texture')
-	static function createTexture(path:String, table:ResourceCreateTextureInfo):Hash;
+	private static function createTexture_(path:String, table:ResourceCreateTextureInfo, ?buffer:Buffer):Hash;
 
 	/**
 	 * This function creates a new texture resource that can be used in the same way as any texture created during build time.
@@ -268,9 +272,9 @@ extern final class Resource {
 	 * @param callback Optional callback to be executed when the texture has been created
 	 * @return A tuple containing the hash to the resource and the request ID
 	**/
-	static inline function createTextureAsync(path:String, table:ResourceCreateTextureInfo,
+	static inline function createTextureAsync(path:String, table:ResourceCreateTextureInfo, ?buffer:Buffer,
 			?callback:(CreateTextureRequestId, {path:Hash}) -> Void):CreateTextureAsyncResult {
-		var result = createTextureAsync_(path, table, callback != null ? (self, request_id, resource) -> {
+		var result = createTextureAsync_(path, table, buffer == null ? table.buffer : buffer, callback != null ? (self, request_id, resource) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
 			callback(request_id, resource);
 			untyped __lua__('_G._hxdefold_self_ = nil');
@@ -278,7 +282,7 @@ extern final class Resource {
 		return {path: result.path, request_id: result.request_id};
 	}
 
-	@:native('create_texture_async') private static function createTextureAsync_(path:String, table:ResourceCreateTextureInfo,
+	@:native('create_texture_async') private static function createTextureAsync_(path:String, table:ResourceCreateTextureInfo, buffer:Null<Buffer>,
 		?callback:(Any, CreateTextureRequestId, {path:Hash}) -> Void):CreateTextureAsyncValues;
 }
 
@@ -320,6 +324,7 @@ typedef ResourceSetTextureInfo = {
 	 * Optional y offset of the texture (in pixels)
 	**/
 	var ?y:Int;
+	var ?z:Int;
 
 	/**
 	 * Optional mipmap to upload the data to
@@ -393,7 +398,10 @@ typedef ResourceTextureInfo = {
 **/
 typedef ResourceRenderTargetInfo = {
 	/** The opaque handle to the render target resource */
-	var handle:Int;
+	var handle:defold.Render.RenderTarget;
+
+	/** Effective sample count after normalization by the graphics adapter. **/
+	var sample_count:Int;
 
 	/** A table of attachments */
 	var attachments:LuaArray<ResourceRenderTargetAttachmentInfo>;
@@ -420,6 +428,8 @@ typedef ResourceRenderTargetAttachmentInfo = {
 
 	/** The attachment buffer type */
 	var buffer_type:ResourceRenderTargetBufferType;
+	var page_count:Int;
+	var flags:Int;
 
 	/** The hashed path to the attachment texture resource (only available for resource render targets) */
 	var ?texture:Hash;
@@ -506,6 +516,7 @@ typedef ResourceAtlasAnimationInfo = {
  * Atlas geometries used by the `Resource.create_atlas` method.
 **/
 typedef ResourceAtlasGeometriesInfo = {
+	var ?id:String;
 	/** Image dimensions in pixels. **/
 	var ?width:Int;
 	var ?height:Int;
@@ -641,15 +652,9 @@ typedef ResourceCreateTextureInfo = {
 	**/
 	var ?depth:Int;
 
-	/**
-	 * Optional flag to specify if mipmaps should be generated. Defaults to `false`
-	**/
-	var ?generate_mipmaps:Bool;
-
-	/**
-	 * Optional number of mipmaps to generate or present in the optional buffer
-	**/
-	var ?num_mipmaps:Int;
+	/** Maximum mipmap count. **/
+	var ?max_mipmaps:Int;
+	var ?compression_type:ResourceTextureCompressionType;
 
 	/**
 	 * Optional number of pages for a 2D texture array (when type is TEXTURE_TYPE_2D_ARRAY)

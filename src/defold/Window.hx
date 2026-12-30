@@ -166,7 +166,7 @@ extern enum abstract WindowEvent({}) {
 	 * This event is sent to a window event listener when the game window or app screen
 	 * is iconified (reduced to an application icon in a toolbar, application tray or similar).
 	**/
-	@:native('WINDOW_EVENT_ICONFIED')
+	@:native('WINDOW_EVENT_ICONIFIED')
 	var Iconified;
 
 	/**
