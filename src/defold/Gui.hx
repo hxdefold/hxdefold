@@ -526,7 +526,7 @@ extern final class Gui {
 	**/
 	@:pure
 	@:native('get_rotation')
-	static function getRotation(node:GuiNode):Vector3;
+	static function getRotation(node:GuiNode):Quaternion;
 
 	/**
 	 * Gets the node scale.
@@ -561,7 +561,8 @@ extern final class Gui {
 	static function setScreenPosition(node:GuiNode, screenPosition:Vector3):Void;
 
 	/**
-	 * Convert the screen position to the local position of supplied node.
+	 * Converts a screen position to the node’s local space, accounting for the parent transform,
+	 * anchors, adjust mode and adjust reference.
 	 *
 	 * @param node node used for getting local transformation matrix
 	 * @param screenPosition screen position
@@ -1164,7 +1165,7 @@ extern final class Gui {
 	 * @param rotation new rotation
 	**/
 	@:native('set_rotation')
-	static function setRotation(node:GuiNode, rotation:EitherType<Vector3, Vector4>):Void;
+	static function setRotation(node:GuiNode, rotation:EitherType<Quaternion, EitherType<Vector3, Vector4>>):Void;
 
 	/**
 	 * Sets the node scale.
@@ -1391,11 +1392,13 @@ extern final class Gui {
 	 * @return the value of the specified property
 	**/
 	@:pure
-	@:overload(function(node:GuiNode, property:HashOrString, ?options:lua.Table.AnyTable):Dynamic {})
-	static function get<T>(node:GuiNode, property:Property<T>, ?options:lua.Table.AnyTable):T;
+	@:overload(function(node:GuiNode, property:HashOrString, ?options:GuiPropertyOptions):Dynamic {})
+	@:overload(function(node:GuiNode, property:GuiAnimateProperty, ?options:GuiPropertyOptions):Dynamic {})
+	static function get<T>(node:GuiNode, property:Property<T>, ?options:GuiPropertyOptions):T;
 
 	/**
-	 * Sets a named property of the specified GUI node.
+	 * Sets a named property of the specified GUI node. To remove a runtime texture mapping,
+	 * pass the current GUI component URL, `"textures"`, null and an options table with the texture key.
 	 *
 	 * Properties available in the default GUI system are documented in the `GuiNodeProperties` class.
 	 *
@@ -1404,7 +1407,9 @@ extern final class Gui {
 	 * @param value the value to set
 	 * @param options (optional) options table - index integer index into array property (1 based) - key hash name of internal property
 	**/
-	static function set<T>(node:GuiNode, property:Property<T>, value:T, ?options:lua.Table.AnyTable):Void;
+	@:overload(function(url:Url, property:HashOrString, value:Null<Hash>, options:{key:HashOrString}):Void {})
+	@:overload(function(node:GuiNode, property:EitherType<GuiAnimateProperty, HashOrString>, value:EitherType<GoAnimatedProperty, Matrix4>, ?options:GuiPropertyOptions):Void {})
+	static function set<T>(node:GuiNode, property:Property<T>, value:T, ?options:GuiPropertyOptions):Void;
 }
 
 /** *
@@ -2152,6 +2157,11 @@ typedef GuiNodeTypeResult = {
 	var ?subtype:Hash;
 }
 
+typedef GuiPropertyOptions = EitherType<lua.Table.AnyTable, {
+	var ?index:Int;
+	var ?key:HashOrString;
+}>
+
 /** *
  * Properties related to the `Gui` module.
 **/
@@ -2160,7 +2170,7 @@ class GuiNodeProperties {
 	/**
 	 * The position of the node.
 	**/
-	static var position(default, never) = new Property<Vector3>("position");
+	static var position(default, never) = new Property<Vector4>("position");
 
 	/**
 	 * The position of the node on the x-axis.
@@ -2180,7 +2190,7 @@ class GuiNodeProperties {
 	/**
 	 * The rotation of the node.
 	**/
-	static var rotation(default, never) = new Property<Vector3>("rotation");
+	static var rotation(default, never) = new Property<Quaternion>("rotation");
 
 	/**
 	 * The rotation of the node around the x-axis.
@@ -2197,10 +2207,12 @@ class GuiNodeProperties {
 	**/
 	static var rotationZ(default, never) = new Property<Float>("rotation.z");
 
+	static var rotationW(default, never) = new Property<Float>("rotation.w");
+
 	/**
 	 * The euler rotation of the node.
 	**/
-	static var euler(default, never) = new Property<Vector3>("euler");
+	static var euler(default, never) = new Property<Vector4>("euler");
 
 	/**
 	 * The euler rotation of the node around the x-axis.
@@ -2220,7 +2232,7 @@ class GuiNodeProperties {
 	/**
 	 * The scale of the node.
 	**/
-	static var scale(default, never) = new Property<Vector3>("scale");
+	static var scale(default, never) = new Property<Vector4>("scale");
 
 	/**
 	 * The scale of the node on the x-axis.
@@ -2275,7 +2287,7 @@ class GuiNodeProperties {
 	/**
 	 * The size of the node.
 	**/
-	static var size(default, never) = new Property<Vector3>("size");
+	static var size(default, never) = new Property<Vector4>("size");
 
 	/**
 	 * The width of the node.

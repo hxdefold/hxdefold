@@ -249,6 +249,20 @@ extern final class Go {
 	static function updateWorldTransform(?id:HashOrStringOrUrl):Void;
 
 	/**
+	 * Converts a world position to the object's local coordinate space.
+	 * Uses the previous frame's world transform unless refreshed with `updateWorldTransform`.
+	**/
+	@:native('world_to_local_position')
+	static function worldToLocalPosition(position:Vector3, url:HashOrStringOrUrl):Vector3;
+
+	/**
+	 * Converts a world transform to the object's local coordinate space.
+	 * Uses the previous frame's world transform unless refreshed with `updateWorldTransform`.
+	**/
+	@:native('world_to_local_transform')
+	static function worldToLocalTransform(transform:Matrix4, url:HashOrStringOrUrl):Matrix4;
+
+	/**
 	 * Sets a named property of the specified game object or component.
 	 * Changes to particle FX emitter properties take effect the next time the effect plays.
 	 *
@@ -514,7 +528,7 @@ typedef GoPropertyOptions = {
 	/** One-based index into an array property. **/
 	var ?index:Int;
 	/** Name of an internal property. **/
-	var ?key:Hash;
+	var ?key:HashOrString;
 	/** Component resources to select, such as a particle FX emitter. **/
 	var ?keys:LuaArray<{emitter_id:HashOrString}>;
 }

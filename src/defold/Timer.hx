@@ -1,7 +1,5 @@
 package defold;
 
-import defold.types.Hash;
-
 /** *
  * Timers allow you to set a delay and a callback to be called when the timer completes.
  * The timers created with this API are updated with the collection timer where they
@@ -15,7 +13,8 @@ extern final class Timer
      * Cancel a timer.
      *
      * You may cancel a timer from inside a timer callback.
-     * Cancelling a timer that is already executed or cancelled is safe.
+     * Cancellation takes effect immediately, even inside the timer callback.
+     * Subsequent calls to `getInfo`, `trigger` and `cancel` treat the timer as inactive.
      *
      * @param handle the timer handle returned by timer.delay()
      * @return true if the timer was active, false if the timer is already cancelled / complete
@@ -43,7 +42,7 @@ extern final class Timer
     * */
     static inline function delay(delay:Float, repeat:Bool, callback:(handle:TimerHandle, timeElapsed:Float)->Void):TimerHandle
     {
-        // 1. hide the reall callback parameter which expects a function with a "self" argument
+        // 1. hide the real callback parameter which expects a function with a "self" argument
         // 2. ensure that the global self reference is present for the callback
         return delay_(delay, repeat, (self, handle, timeElapsed) ->
         {
@@ -70,11 +69,11 @@ extern final class Timer
      **/
     @:pure
     @:native('get_info')
-    static function getInfo(handle:TimerHandle):TimerInfo;
+    static function getInfo(handle:TimerHandle):Null<TimerInfo>;
 }
 
 @:native("_G.timer")
-extern enum abstract TimerHandle(Hash)
+extern enum abstract TimerHandle(Int)
 {
     @:native('INVALID_TIMER_HANDLE')
     var Invalid;
@@ -93,5 +92,7 @@ extern final class TimerInfo
     var delay: Float;
 
     /** `true` = repeat timer until cancel, `false` = one-shot timer. */
-    var repeat: Bool;
+    var repeating:Bool;
+    public var repeat(get, never):Bool;
+    inline function get_repeat():Bool return repeating;
 }

@@ -3,6 +3,8 @@ package defold;
 import defold.types.util.LuaArray;
 import defold.types.Message;
 import defold.types.Url;
+import defold.types.Hash;
+import defold.types.HashOrStringOrUrl;
 
 /** *
  * Messages for controlling and interacting with collection proxies
@@ -12,6 +14,26 @@ import defold.types.Url;
 **/
 @:native("_G.collectionproxy")
 extern final class CollectionProxy {
+	/**
+	 * Loads and initializes the collection asynchronously. The callback receives
+	 * `proxy_loading` progress events followed by `proxy_ready` or `proxy_error`.
+	 *
+	 * @param url collection proxy component
+	 * @param options reserved for future use
+	 * @param callback receives the message id, event data and sender
+	**/
+	static inline function load(url:HashOrStringOrUrl, ?options:lua.Table.AnyTable,
+			callback:(Hash, CollectionProxyLoadEvent, Url) -> Void):Void {
+		load_(url, options, (self, id, message, sender) -> {
+			untyped __lua__('_G._hxdefold_self_ = {0}', self);
+			callback(id, message, sender);
+			untyped __lua__('_G._hxdefold_self_ = nil');
+		});
+	}
+
+	@:native('load') private static function load_(url:HashOrStringOrUrl, options:lua.Table.AnyTable,
+		callback:(Any, Hash, CollectionProxyLoadEvent, Url) -> Void):Void;
+
 	/**
 	 * Returns an indexed table of resources for a collection proxy.
 	 * With excluded entries stripped from the main manifest, an empty table indicates
@@ -24,7 +46,7 @@ extern final class CollectionProxy {
 	**/
 	@:pure
 	@:native('get_resources')
-	static function getResources(collectionProxy:Url):LuaArray<String>;
+	static function getResources(collectionProxy:HashOrStringOrUrl):LuaArray<String>;
 
 	/**
 	 * Changes the collection for a collection proxy.
@@ -39,7 +61,7 @@ extern final class CollectionProxy {
 	**/
 	@:multiReturn
 	@:native('set_collection')
-	static function setCollection(collectionProxy:Url, prototype:Null<String>):CollectionProxySetCollectionResult;
+	static function setCollection(collectionProxy:HashOrStringOrUrl, prototype:Null<String>):CollectionProxySetCollectionResult;
 }
 
 /** *
@@ -47,6 +69,10 @@ extern final class CollectionProxy {
 **/
 @:publicFields
 class CollectionProxyMessages {
+	static var proxy_loading(default, never) = new Message<CollectionProxyLoadEvent>("proxy_loading");
+	static var proxy_ready(default, never) = new Message<CollectionProxyLoadEvent>("proxy_ready");
+	static var proxy_error(default, never) = new Message<CollectionProxyLoadEvent>("proxy_error");
+
 	/**
 	 * Tells a collection proxy to start asynchronous loading of the referenced collection.
 	 *
@@ -139,16 +165,23 @@ class CollectionProxyMessages {
 	static var unload(default, never) = new Message<Void>("unload");
 }
 
+typedef CollectionProxyLoadEvent = {
+	/** Progress from 0 to 1 for `proxy_loading`. **/
+	var ?progress:Float;
+
+	/** Engine error code for `proxy_error`. **/
+	var ?code:Int;
+}
+
 /** *
  * Return value from `CollectionProxy.setCollection`.
 **/
-@:multiReturn
-typedef CollectionProxySetCollectionResult = {
+@:multiReturn extern final class CollectionProxySetCollectionResult {
 	/** true if the collection change was successful */
 	var success:Bool;
 
 	/** error code if unsuccessful (one of CollectionProxyResult) */
-	var code:CollectionProxyResult;
+	var code:Null<CollectionProxyResult>;
 }
 
 /** *

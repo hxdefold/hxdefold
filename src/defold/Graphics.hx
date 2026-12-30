@@ -238,6 +238,8 @@ extern enum abstract GraphicsSemanticType(Int) {
 	@:native('SEMANTIC_TYPE_BONE_WEIGHTS') var BoneWeights;
 	@:native('SEMANTIC_TYPE_BONE_INDICES') var BoneIndices;
 	@:native('SEMANTIC_TYPE_TEXTURE_TRANSFORM_2D') var TextureTransform2D;
+	/** Per-instance morph target weights for instanced models. **/
+	@:native('SEMANTIC_TYPE_MORPH_TARGET_WEIGHTS') var MorphTargetWeights;
 }
 
 @:native("_G.graphics")

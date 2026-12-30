@@ -358,6 +358,8 @@ extern final class Vmath {
 	**/
 	@:pure
 	@:native('matrix4_scale')
+	@:overload(function(scale:Float):Matrix4 {})
+	@:overload(function(x:Float, y:Float, z:Float):Matrix4 {})
 	static function matrix4Scale(s:Vector3):Matrix4;
 
 	/**
