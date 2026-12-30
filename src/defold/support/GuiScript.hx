@@ -3,6 +3,7 @@ package defold.support;
 import defold.types.*;
 
 /** *
+ * Game object, GUI and render scripts share one Lua state, including globals and loaded modules.
  * Base class for all gui-scripts.
  *
  * Subclasses of this class will be available as .gui_script files in the Defold project.

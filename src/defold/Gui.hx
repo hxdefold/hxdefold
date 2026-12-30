@@ -21,7 +21,7 @@ extern final class Gui {
 	@:native('get_layout_objects')
 	static function getLayoutObjects(node:GuiNode):LuaArray<TextLayoutObject>;
 
-	/** Overrides the game.project safe area mode for this GUI scene. **/
+	/** Overrides the game.project safe area mode for this GUI scene. Anchored root nodes respect the safe area origin. **/
 	@:native('set_safe_area_mode')
 	static function setSafeAreaMode(mode:GuiSafeAreaMode):Void;
 

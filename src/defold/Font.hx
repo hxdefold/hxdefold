@@ -52,7 +52,7 @@ extern final class Font {
 }
 
 /** A link or sprite in a rich-text layout. Coordinates locate the lower-left corner
- * relative to the upper-left layout origin. Offsets and lengths count UTF-32 code points.
+ * relative to the label or node pivot before scale and rotation. Offsets and lengths count UTF-32 code points.
 **/
 typedef TextLayoutObject = {
 	var type:String;

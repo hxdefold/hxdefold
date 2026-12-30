@@ -7,6 +7,13 @@ import haxe.extern.EitherType;
 /** Direct access to the Bullet 3D physics backend. **/
 @:native("_G.bullet3d")
 extern final class Bullet3d {
+	/**
+	 * Returns the owning game object id, or null for a body without an owner.
+	 * An invalid handle or deleted owner raises a Lua error.
+	**/
+	@:native('get_gameobject_id')
+	static function getGameObjectId(object:EitherType<BtCollisionObject, BtRigidBody>):Null<Hash>;
+
 	/** Returns the current Bullet world, or null if unavailable. **/
 	@:native('get_world')
 	static function getWorld():Null<BtDiscreteDynamicsWorld>;

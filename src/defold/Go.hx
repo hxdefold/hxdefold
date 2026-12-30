@@ -89,6 +89,7 @@ extern final class Go {
 
 	/**
 	 * Gets a named property of the specified game object or component.
+	 * Matrix vertex attributes return a `Matrix4` at every size.
 	 * Use `keys` to select a particle FX emitter by id.
 	 *
 	 * @param url url of the game object or component having the property
@@ -264,6 +265,7 @@ extern final class Go {
 
 	/**
 	 * Sets a named property of the specified game object or component.
+	 * Use a `Matrix4` for matrix vertex attributes. Smaller matrices use the upper-left submatrix.
 	 * Changes to particle FX emitter properties take effect the next time the effect plays.
 	 *
 	 * @param url url of the game object or component having the property
@@ -537,7 +539,7 @@ typedef GoPropertyOptions = {
  * Possible types of a game object property.
 **/
 abstract GoProperty(Dynamic) from Int to Int from Float to Float from Hash to Hash from Url to Url from Vector3 to Vector3 from Vector4 to Vector4
-	from Quaternion to Quaternion from Bool to Bool from AtlasResourceReference to AtlasResourceReference from FontResourceReference to FontResourceReference
+	from Quaternion to Quaternion from Matrix4 to Matrix4 from Bool to Bool from AtlasResourceReference to AtlasResourceReference from FontResourceReference to FontResourceReference
 	from MaterialResourceReference to MaterialResourceReference from TextureResourceReference to TextureResourceReference from TileSourceResourceReference
 	to TileSourceResourceReference from BufferResourceReference to BufferResourceReference from LuaArray<Int> to LuaArray<Int> from LuaArray<Float>
 	to LuaArray<Float> from LuaArray<Vector3> to LuaArray<Vector3> from LuaArray<Vector4> to LuaArray<Vector4> {}

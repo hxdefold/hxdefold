@@ -102,6 +102,16 @@ extern enum abstract GraphicsTextureType(Null<Int>) {
 }
 
 @:native("_G.graphics")
+extern enum abstract GraphicsCubemapFace(Int) {
+	@:native('CUBEMAP_FACE_POSITIVE_X') var PositiveX;
+	@:native('CUBEMAP_FACE_NEGATIVE_X') var NegativeX;
+	@:native('CUBEMAP_FACE_POSITIVE_Y') var PositiveY;
+	@:native('CUBEMAP_FACE_NEGATIVE_Y') var NegativeY;
+	@:native('CUBEMAP_FACE_POSITIVE_Z') var PositiveZ;
+	@:native('CUBEMAP_FACE_NEGATIVE_Z') var NegativeZ;
+}
+
+@:native("_G.graphics")
 extern enum abstract GraphicsTextureWrap({}) {
 	@:native('TEXTURE_WRAP_CLAMP_TO_BORDER') var ClampToBorder;
 	@:native('TEXTURE_WRAP_CLAMP_TO_EDGE') var ClampToEdge;

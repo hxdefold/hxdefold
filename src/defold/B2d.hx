@@ -1,6 +1,7 @@
 package defold;
 
 import defold.types.util.LuaArray;
+import defold.types.Hash;
 import defold.types.HashOrStringOrUrl;
 import defold.types.Vector3;
 
@@ -9,6 +10,13 @@ import defold.types.Vector3;
 **/
 @:native("_G.b2d")
 extern class B2d {
+	/**
+	 * Returns the owning game object id, or null for a body without an owner.
+	 * An invalid handle or deleted owner raises a Lua error.
+	**/
+	@:native('get_gameobject_id')
+	static function getGameObjectId(body:B2Body):Null<Hash>;
+
 	/** Returns the version of the active Box2D backend. **/
 	@:native('get_version')
 	static function getVersion():B2Version;

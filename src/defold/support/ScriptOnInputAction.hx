@@ -117,13 +117,13 @@ typedef ScriptOnInputActionData = {
 	/** Text input, when present. **/
 	var ?text:String;
 
-	/** Accelerometer readings, when present. **/
+	/** Accelerometer readings. Enable accelerometer input in game.project to receive them. **/
 	var ?acc_x:Float;
 	var ?acc_y:Float;
 	var ?acc_z:Float;
 
 	/**
-	 * The name of the gamepad that was connected.
+	 * The name of the gamepad that was connected, with surrounding whitespace removed.
 	 * Available on the `gamepad_connected` input event.
 	**/
 	var ?gamepad_name:String;

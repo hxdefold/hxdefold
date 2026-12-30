@@ -63,7 +63,7 @@ extern final class Label
 @:publicFields
 class LabelProperties
 {
-    /** Label text, including rich-text markup. **/
+    /** Label text, including rich-text markup. Ampersands are literal unless part of a supported escape. **/
     static var text(default, never) = new Property<String>("text");
 
     /**     *

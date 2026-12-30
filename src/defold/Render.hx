@@ -208,13 +208,19 @@ extern final class Render {
 	static function predicate(predicates:LuaArray<HashOrString>):RenderPredicate;
 
 	/**
-	 * Creates a new render target.
+	 * Creates a render target from attachments keyed by buffer type.
+	 * Cubemap attachments must be square and equally sized. Cubemaps use one sample.
 	 *
-	 * Creates a new render target according to the supplied specification table.
+	 * @param parameters attachment settings
+	 * @param sampleCount samples per pixel for all attachments. Defaults to 1. The adapter normalizes the count.
+	 * @param type texture type, either 2D (default) or cubemap
 	**/
-	static inline function renderTarget(parameters:lua.Table<RenderBufferType, RenderTargetParameters>, ?sampleCount:Int):RenderTarget {
+	static inline function renderTarget(parameters:lua.Table<RenderBufferType, RenderTargetParameters>,
+			?sampleCount:Int, ?type:Graphics.GraphicsTextureType):RenderTarget {
 		if (sampleCount != null)
 			untyped __lua__("{0}.sample_count = {1}", parameters, sampleCount);
+		if (type != null)
+			untyped __lua__("{0}.type = {1}", parameters, type);
 		return renderTarget_(parameters);
 	}
 
@@ -304,14 +310,14 @@ extern final class Render {
 	 * Sets a render target. Subsequent draw operations will be to the
 	 * render target until it is replaced by a subsequent call to set_render_target.
 	 *
-	 * @param renderTarget render target to set. `RenderTarget.Default` to set the default render target
+	 * @param renderTarget render target to set. Omit it or use `RenderTarget.Default` for the default target
 	 * @param options optional table with behaviour parameters
 	**/
 	@:native('set_render_target')
 	static function setRenderTarget(?renderTarget:EitherType<RenderTarget, HashOrString>, ?options:SetRenderTargetOptions):Void;
 
 	/**
-	 * Sets the render target size. Non-positive dimensions raise a Lua error.
+	 * Sets the render target size. Dimensions must be positive and cubemap targets must be square.
 	 *
 	 * @param renderTarget render target to set size for
 	 * @param width new render target width
@@ -731,6 +737,9 @@ extern enum abstract RenderDrawFrustumPlanes({}) {
  * Options for the `Render.set_render_target`.
 **/
 typedef SetRenderTargetOptions = {
+	/** Face to draw into on a cubemap target. Defaults to positive X. **/
+	var ?face:Graphics.GraphicsCubemapFace;
+
 	/**
 	 * Transient frame buffer types are only valid while the render target is active, i.e becomes undefined when a new target is set by a subsequent call to `Render.set_render_target`.
 	 * Default is all non-transient. Be aware that some hardware uses a combined depth stencil buffer and when this is the case both are considered non-transient if exclusively selected!
