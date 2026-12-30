@@ -232,7 +232,8 @@ extern final class Resource {
 	/**
 	 * Get runtime atlas info for a given atlas resource path.
 	 *
-	 * Returns the atlas layout including geometries with rotation flags.
+	 * Returns the atlas layout. Each animation has a `frames` list of one-based geometry indices.
+	 * The returned data can be passed directly to `setAtlas` or `createAtlas`.
 	**/
 	@:pure
 	@:native('get_atlas')
@@ -445,12 +446,12 @@ typedef ResourceAtlasInfo = {
 	/**
 	 * A list of the animations in the atlas.
 	**/
-	var animations:Array<ResourceAtlasAnimationInfo>;
+	var animations:LuaArray<ResourceAtlasAnimationInfo>;
 
 	/**
 	 * A list of the geometries that should map to the texture data.
 	**/
-	var geometries:Array<ResourceAtlasGeometriesInfo>;
+	var geometries:LuaArray<ResourceAtlasGeometriesInfo>;
 }
 
 /** *
@@ -458,7 +459,7 @@ typedef ResourceAtlasInfo = {
 **/
 typedef ResourceAtlasAnimationInfo = {
 	/**
-	 * The id of the animation, used in e.g `Sprite.play_animation`.
+	 * The id of the animation, used in e.g `Sprite.playFlipbook`.
 	**/
 	var id:String;
 
@@ -473,14 +474,16 @@ typedef ResourceAtlasAnimationInfo = {
 	var height:Int;
 
 	/**
-	 * Index to the first geometry of the animation. Indices are lua based and must be in the range of 1 .. in atlas.
+	 * One-based geometry indices in playback order. Required on reads.
+	 * On writes, supply either this list or the legacy range below.
 	**/
-	var frame_start:Int;
+	var ?frames:LuaArray<Int>;
 
-	/**
-	 * Index to the last geometry of the animation. Indices are lua based and must be in the range of 1 .. in atlas.
-	**/
-	var frame_end:Int;
+	/** First geometry index, inclusive. Accepted on writes only. **/
+	var ?frame_start:Int;
+
+	/** End of the geometry range, exclusive. Accepted on writes only. **/
+	var ?frame_end:Int;
 
 	/**
 	 * Playback mode of the animation, the default value is `PLAYBACK_ONCE_FORWARD`.
@@ -507,20 +510,28 @@ typedef ResourceAtlasAnimationInfo = {
  * Atlas geometries used by the `Resource.create_atlas` method.
 **/
 typedef ResourceAtlasGeometriesInfo = {
+	/** Image dimensions in pixels. **/
+	var ?width:Int;
+	var ?height:Int;
+
+	/** Normalized pivot in image space, measured from the top left. Defaults to the center. **/
+	var ?pivot_x:Float;
+	var ?pivot_y:Float;
+
 	/**
 	 * A list of the vertices in texture space of the geometry in the form {px0, py0, px1, py1, ..., pxn, pyn}.
 	**/
-	var vertices:Array<Int>;
+	var vertices:LuaArray<Float>;
 
 	/**
 	 * A list of the uv coordinates in texture space of the geometry in the form of {u0, v0, u1, v1, ..., un, vn}
 	**/
-	var uvs:Array<Int>;
+	var uvs:LuaArray<Float>;
 
 	/**
-	 * A list of the indices of the geometry in the form {i0, i1, i2, ..., in}. Each tripe in the list represents a triangle.
+	 * A list of the indices of the geometry in the form {i0, i1, i2, ..., in}. Each triple in the list represents a triangle.
 	**/
-	var indices:Array<Int>;
+	var indices:LuaArray<Int>;
 
 	/**
 	 * Whether this geometry uses a rotated image (clockwise 90 degrees).

@@ -16,7 +16,7 @@ extern class B2d {
 	 * @return The body if successful. Otherwise `Null`.
 	**/
 	@:native('get_body')
-	static function getBody(url:HashOrStringOrUrl):B2Body;
+	static function getBody(url:HashOrStringOrUrl):Null<B2Body>;
 
 	/**
 	 *	Get the Box2D world from the current collection.
@@ -24,7 +24,7 @@ extern class B2d {
 	 *  @return The world if successful. Otherwise `Null`.
 	**/
 	@:native('get_world')
-	static function getWorld():B2World;
+	static function getWorld():Null<B2World>;
 }
 
 /** *
@@ -58,6 +58,48 @@ extern enum abstract B2BodyType(Int) {
 
 @:native("_G.b2d.body")
 extern class B2Body {
+	/** Prints the body representation to the log. **/
+	static function dump(body:B2Body):Void;
+
+	/** Returns the next body in the world, or null at the end of the list. **/
+	@:native('get_next')
+	static function getNext(body:B2Body):Null<B2Body>;
+
+	/** Returns the force acting on the body. **/
+	@:native('get_force')
+	static function getForce(body:B2Body):Vector3;
+
+	/** Returns the velocity at a point in world coordinates. **/
+	@:native('get_linear_velocity_from_world_point')
+	static function getLinearVelocityFromWorldPoint(body:B2Body, point:Vector3):Vector3;
+
+	/** Returns the velocity at a point in local coordinates. **/
+	@:native('get_linear_velocity_from_local_point')
+	static function getLinearVelocityFromLocalPoint(body:B2Body, point:Vector3):Vector3;
+
+	/** Returns whether the body can sleep. **/
+	@:native('is_sleeping_allowed')
+	static function isSleepingAllowed(body:B2Body):Bool;
+
+	/** Disabling sleep also wakes the body. **/
+	@:native('set_sleeping_allowed')
+	static function setSleepingAllowed(body:B2Body, enable:Bool):Void;
+
+	@:native('is_awake')
+	static function isAwake(body:B2Body):Bool;
+
+	@:native('is_bullet')
+	static function isBullet(body:B2Body):Bool;
+
+	@:native('is_fixed_rotation')
+	static function isFixedRotation(body:B2Body):Bool;
+
+	@:native('is_active')
+	static function isActive(body:B2Body):Bool;
+
+	@:native('set_active')
+	static function setActive(body:B2Body, active:Bool):Void;
+
 	/**
 	 * Apply an angular impulse.
 	 *
@@ -212,7 +254,7 @@ extern class B2Body {
 	 * @param body body
 	 * @return the current world rotation angle in radians.
 	**/
-	@:native('get_rotation')
+	@:native('get_angle')
 	static function getRotation(body:B2Body):Float;
 
 	/**
@@ -340,8 +382,9 @@ extern class B2Body {
 	 * @param body body
 	 * @param position the world position of the body's origin.
 	**/
-	@:native('set_position')
-	static function setPosition(body:B2Body, position:Vector3):Void;
+	static inline function setPosition(body:B2Body, position:Vector3):Void {
+		setTransform(body, position, getRotation(body));
+	}
 
 	/**
 	 * Set the body rotation.
@@ -349,8 +392,9 @@ extern class B2Body {
 	 * @param body body
 	 * @param angle the new rotation angle in radians.
 	**/
-	@:native('set_rotation')
-	static function setRotation(body:B2Body, angle:Float):Void;
+	static inline function setRotation(body:B2Body, angle:Float):Void {
+		setTransform(body, getPosition(body), angle);
+	}
 
 	/**
 	 * Set the position and angle of the body.

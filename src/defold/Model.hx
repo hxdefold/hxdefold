@@ -36,14 +36,26 @@ extern final class Model {
 
 	/**
 	 * Play an animation on a model.
+	 * Once-only playback sends `model_animation_done` unless a callback is supplied.
+	 * Cancelling the animation suppresses completion.
 	 *
 	 * @param url the model for which to play the animation
 	 * @param animId id of the animation to play
 	 * @param playback playback mode of the animation
 	 * @param playProperties optional table with properties
+	 * @param completeFunction optional callback receiving the animation completion data
 	**/
-	@:native('play_anim')
-	static function playAnim(url:UrlOrString, animId:HashOrString, playback:GoPlayback, ?playProperties:ModelPlayAnimProperties):Void;
+	static inline function playAnim(url:HashOrStringOrUrl, animId:HashOrString, playback:GoPlayback,
+			?playProperties:ModelPlayAnimProperties, ?completeFunction:ModelMessageModelAnimationDone -> Void):Void {
+		playAnim_(url, animId, playback, playProperties, completeFunction == null ? null : (self, messageId, message) -> {
+			untyped __lua__('_G._hxdefold_self_ = {0}', self);
+			completeFunction(message);
+			untyped __lua__('_G._hxdefold_self_ = nil');
+		});
+	}
+
+	@:native('play_anim') private static function playAnim_(url:HashOrStringOrUrl, animId:HashOrString, playback:GoPlayback,
+		?playProperties:ModelPlayAnimProperties, ?completeFunction:(Any, Hash, ModelMessageModelAnimationDone) -> Void):Void;
 
 	/**
 	 * Reset a shader constant for a model.
