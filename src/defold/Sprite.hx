@@ -72,26 +72,26 @@ extern final class Sprite {
 	/**
 	 * Sets horizontal flipping of the provided sprite's animations.
 	 *
-	 * Which sprite to flip is identified by the URL.
+	 * The sprite flips around its atlas pivot.
 	 * If the currently playing animation is flipped by default, flipping it again will make it appear like the original texture.
 	 *
 	 * @param url the sprite that should flip its animations
 	 * @param flip if the sprite should flip its animations or not
 	**/
 	@:native('set_hflip')
-	static function setHflip(url:UrlOrString, flip:Bool):Void;
+	static function setHflip(url:HashOrStringOrUrl, flip:Bool):Void;
 
 	/**
 	 * Sets vertical flipping of the provided sprite's animations.
 	 *
-	 * Which sprite to flip is identified by the URL.
+	 * The sprite flips around its atlas pivot.
 	 * If the currently playing animation is flipped by default, flipping it again will make it appear like the original texture.
 	 *
 	 * @param url the sprite that should flip its animations
 	 * @param flip if the sprite should flip its animations or not
 	**/
 	@:native('set_vflip')
-	static function setVflip(url:UrlOrString, flip:Bool):Void;
+	static function setVflip(url:HashOrStringOrUrl, flip:Bool):Void;
 }
 
 /** *

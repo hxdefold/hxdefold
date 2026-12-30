@@ -1,6 +1,7 @@
 package defold.support;
 
 import defold.types.util.LuaArray;
+import defold.types.Hash;
 
 /** *
  * Type of the `action` argument of the `Script.onInput` method.
@@ -33,6 +34,12 @@ abstract ScriptOnInputAction(ScriptOnInputActionData) from ScriptOnInputActionDa
 }
 
 typedef ScriptOnInputActionData = {
+	/**
+	 * Hash of `keyboard`, `text`, `mouse`, `touch`, `gamepad` or `accelerometer`.
+	 * Mouse clicks simulated by touch report `touch`, including the first press.
+	**/
+	var source:Hash;
+
 	/**
 	 * The amount of input given by the user.
 	 * This is usually 1 for buttons and 0-1 for analogue inputs.
@@ -212,12 +219,12 @@ typedef ScriptOnInputActionTouchData = {
 	var screen_y:Float;
 
 	/**
-	 * The change in x value.
+	 * Horizontal movement since the previous input read.
 	**/
 	var dx:Float;
 
 	/**
-	 * The change in y value.
+	 * Vertical movement since the previous input read.
 	**/
 	var dy:Float;
 

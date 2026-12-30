@@ -208,7 +208,8 @@ extern final class Render {
 	static function predicate(predicates:LuaArray<HashOrString>):RenderPredicate;
 
 	/**
-	 * Creates a render target from attachments keyed by buffer type.
+	 * Creates a render target with at least one color, depth or stencil attachment.
+	 * Attachments are keyed by buffer type and must be at least one pixel wide and high.
 	 * Cubemap attachments must be square and equally sized. Cubemaps use one sample.
 	 *
 	 * @param parameters attachment settings

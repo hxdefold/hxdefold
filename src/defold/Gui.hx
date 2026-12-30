@@ -1437,8 +1437,8 @@ class GuiMessages {
 	/**
 	 * Reports a layout change.
 	 *
-	 * This message is broadcast to every GUI component when a layout change has been initiated
-	 * on device.
+	 * Layout changes apply immediately. Changes before or during initialization are combined
+	 * into one notification after `init` succeeds.
 	**/
 	static var layout_changed(default, never) = new Message<GuiMessageLayoutChanged>("layout_changed");
 }

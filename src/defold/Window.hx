@@ -1,11 +1,21 @@
 package defold;
 
+import defold.types.util.LuaArray;
+
 /** *
  * Functions and constants to access the window, window event listeners
  * and screen dimming.
 **/
 @:native("_G.window")
 extern final class Window {
+	/**
+	 * Returns camera cutouts and Dynamic Island regions in window pixels, measured
+	 * from the bottom left. Supported on iOS 27.1+ and Android 9+.
+	 * Other platforms return an empty list. Query again after `WindowEvent.Resized`.
+	**/
+	@:native('get_reserved_areas')
+	static function getReservedAreas():LuaArray<WindowReservedArea>;
+
 	/**
 	 * Returns the safe rectangle and its insets relative to the window edges.
 	 * On platforms without a safe area the rectangle covers the window and all insets are zero.
@@ -191,10 +201,18 @@ extern enum abstract WindowEvent({}) {
 	 * Resized window event.
 	 *
 	 * This event is sent to a window event listener when the game window or app screen is resized.
-	 * The new size is passed along in the data field to the event listener.
+	 * The event includes the window size. On iOS it also follows orientation changes.
+	 * Once reserved areas have been queried, changes to them also trigger this event.
 	**/
 	@:native('WINDOW_EVENT_RESIZED')
 	var Resized;
+}
+
+typedef WindowReservedArea = {
+	var x:Int;
+	var y:Int;
+	var width:Int;
+	var height:Int;
 }
 
 typedef WindowSafeArea = {

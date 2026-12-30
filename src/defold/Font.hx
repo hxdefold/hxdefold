@@ -18,7 +18,10 @@ extern final class Font {
 	@:native('set_style')
 	static function setStyle(fontc:HashOrString, name:String, style:String):Void;
 
-	/** Associates a .ttf or .otf resource with a .fontc resource and increases its reference count. **/
+	/**
+	 * Associates a .ttf or .otf resource with a .fontc resource and increases its reference count.
+	 * Color emoji rendering requires a dynamic vector font, full text layout and the vector material.
+	**/
 	@:native('add_font')
 	static function addFont(fontc:HashOrString, ttf:HashOrString):Void;
 

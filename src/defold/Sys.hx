@@ -42,7 +42,7 @@ extern final class Sys {
 	 * On startup the engine reads configuration from "game.project" in the
 	 * project root.
 	**/
-	static function reboot(?arg1:String, ?arg2:String, ?arg3:String, ?arg4:String, ?arg5:String, ?arg6:String):Void;
+	static function reboot(?arg1:String, ?arg2:String, ?arg3:String, ?arg4:String, ?arg5:String, ?arg6:String, ?arg7:String, ?arg8:String):Void;
 
 	/**
 	 * Set update frequency.
@@ -393,26 +393,6 @@ class SysMessages {
 	**/
 	static var set_vsync(default, never) = new Message<SysMessageSetVsync>("set_vsync");
 
-	/**
-	 * Starts video recording.
-	 *
-	 * Starts video recording of the game frame-buffer to file. Current video format is the
-	 * open vp8 codec in the ivf container. It's possible to upload this format directly
-	 * to YouTube. The VLC video player has native support but with the known issue that
-	 * not the entire file is played back. It's probably an issue with VLC.
-	 * The Miro Video Converter has support for vp8/ivf.
-	 * Video recording is only supported on desktop platforms.
-	 * NOTE: Audio is currently not supported
-	 * NOTE: Window width and height must be a multiple of 8 to be able to record video.
-	**/
-	static var start_record(default, never) = new Message<SysMessageStartRecord>("start_record");
-
-	/**
-	 * Stops the currently active video recording.
-	 *
-	 * Video recording is only supported on desktop platforms.
-	**/
-	static var stop_record(default, never) = new Message<Void>("stop_record");
 
 	/**
 	 * Shows/hides the on-screen physics visual debugging.
@@ -449,6 +429,8 @@ typedef SysMessageReboot = {
 	?arg4:String,
 	?arg5:String,
 	?arg6:String,
+	?arg7:String,
+	?arg8:String,
 }
 
 /** *
@@ -469,30 +451,6 @@ typedef SysMessageSetVsync = {
 	 * Target swap interval.
 	**/
 	var swap_interval:Int;
-}
-
-/** *
- * Data for the `SysMessages.start_record` message.
-**/
-typedef SysMessageStartRecord = {
-	/**
-	 * File name to write the video to.
-	**/
-	var file_name:String;
-
-	/**
-	 * Frame period to record, ie write every nth frame.
-	 * Default value is 2.
-	**/
-	var ?frame_period:Int;
-
-	/**
-	 * Frames per second. Playback speed for the video.
-	 * Default value is 30.
-	 *
-	 * The fps value doens't affect the recording. It's only meta-data in the written video file.
-	**/
-	var ?fps:Int;
 }
 
 /** *

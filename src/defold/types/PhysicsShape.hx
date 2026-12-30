@@ -8,6 +8,8 @@ enum PhysicsShape {
 	Capsule(diameter:Float, height:Float);
 
 	Hull;
+
+	Mesh;
 }
 
 @:native("_G.physics")
@@ -20,6 +22,8 @@ extern enum abstract PhysicsShapeType(Int) {
 	var Capsule;
 	@:native('SHAPE_TYPE_HULL')
 	var Hull;
+	@:native('SHAPE_TYPE_MESH')
+	var Mesh;
 }
 
 typedef PhysicsShapeData = {
@@ -39,6 +43,7 @@ abstract PhysicsShapeWrapper(PhysicsShapeData) from PhysicsShapeData {
 			case Box: PhysicsShape.Box(this.dimensions);
 			case Capsule: PhysicsShape.Capsule(this.diameter, this.height);
 			case Hull: PhysicsShape.Hull;
+			case Mesh: PhysicsShape.Mesh;
 		}
 	}
 
@@ -46,8 +51,9 @@ abstract PhysicsShapeWrapper(PhysicsShapeData) from PhysicsShapeData {
 		return switch (shape) {
 			case Sphere(diameter): {type: PhysicsShapeType.Sphere, diameter: diameter};
 			case Box(dimensions): {type: PhysicsShapeType.Box, dimensions: dimensions};
-			case Capsule(diameter, height): {type: PhysicsShapeType.Sphere, diameter: diameter, height: height};
+			case Capsule(diameter, height): {type: PhysicsShapeType.Capsule, diameter: diameter, height: height};
 			case Hull: {type: PhysicsShapeType.Hull};
+			case Mesh: {type: PhysicsShapeType.Mesh};
 		}
 	}
 }

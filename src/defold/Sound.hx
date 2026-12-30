@@ -151,7 +151,7 @@ extern final class Sound {
 		?completeFunction:(Any, Hash, SoundMessageSoundDone, Url) -> Void):SoundPlayId;
 
 	/**
-	 * Set gain on all active playing voices of a sound.
+	 * Sets the gain for all voices and future playback, or just the voice identified by `play_id`.
 	 *
 	 * Note that gain is in linear scale, between 0 and 1.
 	 * To get the dB value from the gain, use the formula `20 * log(gain)`.
@@ -161,7 +161,7 @@ extern final class Sound {
 	 * @param gain sound gain between 0 and 1. The final gain of the sound will be a combination of this gain, the group gain and the master gain.
 	**/
 	@:native('set_gain')
-	static function setGain(url:HashOrStringOrUrl, gain:Float):Void;
+	static function setGain(url:HashOrStringOrUrl, gain:Float, ?properties:SoundParameterProperties):Void;
 
 	/**
 	 * Set mixer group gain
@@ -175,7 +175,7 @@ extern final class Sound {
 	static function setGroupGain(group:HashOrString, gain:Float):Bool;
 
 	/**
-	 * Set panning on all active playing voices of a sound.
+	 * Sets the pan for all voices and future playback, or just the voice identified by `play_id`.
 	 *
 	 * The valid range is from `-1.0` to `1.0`, representing `-45` degrees left, to `+45` degrees right.
 	 *
@@ -183,7 +183,7 @@ extern final class Sound {
 	 * @param pan sound panning between `-1.0` and `1.0`
 	**/
 	@:native('set_pan')
-	static function setPan(url:HashOrStringOrUrl, pan:Float):Void;
+	static function setPan(url:HashOrStringOrUrl, pan:Float, ?properties:SoundParameterProperties):Void;
 
 	/**
 	 * Stop a playing a sound(s).
@@ -215,9 +215,12 @@ class SoundMessages {
 	/**
 	 * Set sound gain.
 	 *
-	 * Post this message to a sound-component to set gain on all active playing voices.
+	 * Set gain on all voices or on the voice specified by `play_id`.
 	**/
 	static var set_gain(default, never) = new Message<SoundMessageSetGain>("set_gain");
+
+	/** Set pan on all voices or on the voice specified by `play_id`. **/
+	static var set_pan(default, never) = new Message<SoundMessageSetPan>("set_pan");
 
 	/**
 	 * Stop a playing a sound(s).
@@ -310,10 +313,21 @@ typedef SoundMessagePlaySound = {
 	var ?play_id:SoundPlayId;
 }
 
+/** Optional voice selection for gain and pan. Delayed and paused voices can also be updated. **/
+typedef SoundParameterProperties = {
+	var ?play_id:EitherType<SoundPlayId, Int>;
+}
+
+typedef SoundMessageSetPan = {
+	> SoundParameterProperties,
+	var pan:Float;
+}
+
 /** *
  * Data for the `SoundMessages.set_gain` message.
 **/
 typedef SoundMessageSetGain = {
+	> SoundParameterProperties,
 	/**
 	 * Sound gain between 0 and 1, default is 1.
 	**/

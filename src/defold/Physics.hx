@@ -250,29 +250,33 @@ extern final class Physics
     /**     *
      * Gets collision shape data from a collision object
      *
+     * Dimensions are in game units regardless of `physics.scale`.
+     * Hull and mesh geometry cannot be changed.
      * @param url the collision object
      * @param shapeName the name of the shape to get data for
      * @return the physics shape
     * */
     @:pure
-    static inline function getShape(url:HashOrString, shapeName:HashOrString):PhysicsShape
+    static inline function getShape(url:HashOrStringOrUrl, shapeName:HashOrString):PhysicsShape
     {
         return getShape_(url, shapeName).toPhysicsShape();
     }
-    @:native('get_shape') static private function getShape_(url:HashOrString, shapeName:HashOrString):PhysicsShapeWrapper;
+    @:native('get_shape') static private function getShape_(url:HashOrStringOrUrl, shapeName:HashOrString):PhysicsShapeWrapper;
 
     /**     *
-     * Gets collision shape data from a collision object
+     * Sets collision shape data on a collision object
      *
+     * Dimensions are in game units regardless of `physics.scale`.
+     * Hull and mesh geometry cannot be changed.
      * @param url the collision object
      * @param shapeName the name of the shape to get data for
      * @param shape the physics shape
     * */
-    static inline function setShape(url:HashOrString, shapeName:HashOrString, shape:PhysicsShape)
+    static inline function setShape(url:HashOrStringOrUrl, shapeName:HashOrString, shape:PhysicsShape)
     {
         setShape_(url, shapeName, PhysicsShapeWrapper.fromPhysicsShape(shape));
     }
-    @:native('set_shape') static private function setShape_(url:HashOrString, shapeName:HashOrString, shape:PhysicsShapeData):Void;
+    @:native('set_shape') static private function setShape_(url:HashOrStringOrUrl, shapeName:HashOrString, shape:PhysicsShapeData):Void;
 
     /**     *
      * The function recalculates the density of each shape based on the total area of all shapes and the specified mass, then updates the mass of the body accordingly.
