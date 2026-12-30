@@ -39,7 +39,7 @@ extern final class Go {
 	**/
 	static inline function animate<T>(url:HashOrStringOrUrl, property:Property<T>, playback:GoPlayback, to:T, easing:EitherType<GoEasing, Vector>,
 			duration:Float, delay:Float = 0, ?completeFunction:(Url, Property<T>) -> Void):Void {
-		// 1. hide the reall callback parameter which expects a function with a "self" argument
+		// 1. hide the real callback parameter which expects a function with a "self" argument
 		// 2. ensure that the global self reference is present for the callback
 		animate_(url, cast property, playback, cast to, easing, duration, delay, completeFunction == null ? null : (self, url, property) -> {
 			untyped __lua__('_G._hxdefold_self_ = {0}', self);
@@ -56,7 +56,7 @@ extern final class Go {
 	 *
 	 * By calling this function, all or specified stored property animations of the game object or component will be canceled.
 	 * See the [properties guide](https://defold.com/manuals/properties/) for which properties can be animated and
-	 * the [animation guide](https://defold.com/manuals/animation/) for how to animate them..
+	 * the [animation guide](https://defold.com/manuals/animation/) for how to animate them.
 	 *
 	 * @param url url of the game object or component having the property
 	 * @param property optional id of the property to cancel
@@ -72,7 +72,7 @@ extern final class Go {
 	 * `max_instances` in "game.project" until they are actually removed.
 	 *
 	 * @param id optional id or table of id's of the instance(s) to delete, the instance of the calling script is deleted by default
-	 * @param recursive optional boolean, set to true to recursively delete child hiearchy in child to parent order
+	 * @param recursive optional boolean, set to true to recursively delete child hierarchy in child to parent order
 	**/
 	@:overload(function(?ids:LuaArray<Hash>, ?recursive:Bool):Void {})
 	static function delete(?id:HashOrStringOrUrl, ?recursive:Bool):Void;

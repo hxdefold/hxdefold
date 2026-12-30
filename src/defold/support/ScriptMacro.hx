@@ -536,6 +536,7 @@ end
             case 'final_': 'final';
             case 'update': 'update';
             case 'fixedUpdate': 'fixed_update';
+            case 'lateUpdate': 'late_update';
             case 'onMessage': 'on_message';
             case 'onInput': 'on_input';
             case 'onReload': 'on_reload';

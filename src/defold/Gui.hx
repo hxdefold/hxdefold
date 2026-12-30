@@ -778,12 +778,14 @@ extern final class Gui {
 	 	   * `"rgb"` - RGB
 	 	   * `"rgba"` - RGBA
 	 	   * `"l"` - LUMINANCE
+	 * `"astc"` - compressed RGBA. Pass the complete ASTC file with zero width and height.
+	 * For ASTC, prepare the texture in the desired orientation and pass `false` for flip.
 	 * @param buffer texture data
 	 * @param flip flip texture vertically
 	 * @return texture creation was successful
 	**/
 	@:native('new_texture')
-	static function newTexture(texture:HashOrString, width:Float, height:Float, type:ImageType, buffer:BufferData, ?flip:Bool):GuiNewTextureResult;
+	static function newTexture(texture:HashOrString, width:Float, height:Float, type:EitherType<ImageType, String>, buffer:EitherType<BufferData, String>, ?flip:Bool):GuiNewTextureResult;
 
 	/**
 	 * Determines if the node is pickable by the supplied coordinates.
@@ -1286,12 +1288,14 @@ extern final class Gui {
 	 	   * `"rgb"` - RGB
 	 	   * `"rgba"` - RGBA
 	 	   * `"l"` - LUMINANCE
+	 * `"astc"` - compressed RGBA. Pass the complete ASTC file with zero width and height.
+	 * For ASTC, prepare the texture in the desired orientation and pass `false` for flip.
 	 * @param buffer texture data
 	 * @param flip flip texture vertically
 	 * @return setting the data was successful
 	**/
 	@:native('set_texture_data')
-	static function setTextureData(texture:HashOrString, width:Float, height:Float, type:ImageType, buffer:BufferData, ?flip:Bool):Bool;
+	static function setTextureData(texture:HashOrString, width:Float, height:Float, type:EitherType<ImageType, String>, buffer:EitherType<BufferData, String>, ?flip:Bool):Bool;
 
 	/**
 	 * Returns the material of a node. The material must be mapped to the gui scene in the gui editor.

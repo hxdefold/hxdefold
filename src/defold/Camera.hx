@@ -1,6 +1,8 @@
 package defold;
 
 import defold.types.Matrix4;
+import defold.types.Vector3;
+import haxe.extern.EitherType;
 import defold.types.Message;
 import defold.types.Property;
 import defold.types.HashOrStringOrUrl;
@@ -121,6 +123,29 @@ class CameraProperties {
 **/
 @:native("_G.camera")
 extern final class Camera {
+	/**
+	 * Converts a screen pixel to a world position on the camera's near plane.
+	 * Defaults to the last enabled camera.
+	**/
+	@:native('screen_xy_to_world')
+	static function screenXYToWorld(x:Float, y:Float, ?camera:EitherType<HashOrStringOrUrl, Int>):Vector3;
+
+	/**
+	 * Converts screen coordinates to a world position using the last enabled camera by default.
+	 * The x and y components are pixels. The z component is the distance along the
+	 * camera's forward axis in world units.
+	**/
+	@:native('screen_to_world')
+	static function screenToWorld(pos:Vector3, ?camera:EitherType<HashOrStringOrUrl, Int>):Vector3;
+
+	/**
+	 * Projects a world position using the last enabled camera by default.
+	 * The result contains screen pixels in x and y and view depth in world units in z.
+	 * Pass it to `screenToWorld` with the same camera to recover the world position.
+	**/
+	@:native('world_to_screen')
+	static function worldToScreen(worldPos:Vector3, ?camera:EitherType<HashOrStringOrUrl, Int>):Vector3;
+
 	/**
 	 * Returns true if a camera component is enabled.
 	 *

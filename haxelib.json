@@ -3,9 +3,9 @@
     "url": "https://github.com/nadako/hxdefold",
     "description": "Defold game engine externs",
     "license": "MIT",
-    "version": "2.2.1",
+    "version": "2.3.0",
     "classPath": "src",
-    "releasenote": "Fix PhysicsShape",
+    "releasenote": "Updated to Defold 1.12.0",
     "contributors": [
         "nadako",
         "Haath"

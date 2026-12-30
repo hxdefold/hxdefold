@@ -30,26 +30,28 @@ abstract class Script
     * */
     @:dox(show) function final_():Void  {}
 
-    /**     *
-     * Called every frame to update the script component.
+    /**
+     * Called once per frame after any fixed updates.
      *
-     * This is a callback-function, which is called by the engine every frame to update the state of a script component.
-     * It can be used to perform any kind of game related tasks, e.g. moving the game object instance.
-     *
-     * @param dt the time-step of the frame update
-    * */
+     * @param dt the frame time step in seconds
+    **/
     @:dox(show) function update(dt:Float):Void {}
 
-    /**     *
-     * Called every frame to update the script component.
+    /**
+     * Called zero or more times per frame before `update` when
+     * `physics.use_fixed_timestep` is enabled in game.project.
      *
-     * Frame-rate independent update. dt contains the delta time since the last update.
-     * Useful when you wish to manipulate physics objects at regular intervals to achieve a stable physics simulation.
-     * Requires that `physics.use_fixed_timestep` is enabled in game.project.
-     *
-     * @param dt the time-step of the frame update
-    * */
+     * @param dt the fixed time step in seconds
+    **/
     @:dox(show) function fixedUpdate(dt:Float):Void {}
+
+    /**
+     * Called once per frame after `update` and the dispatch of messages posted during it.
+     * Changes to game object transforms here are applied before rendering.
+     *
+     * @param dt the frame time step in seconds
+    **/
+    @:dox(show) function lateUpdate(dt:Float):Void {}
 
     /**     *
      * Called when a message has been sent to the script component.
@@ -72,7 +74,7 @@ abstract class Script
      * This is a callback-function, which is called by the engine when user input is sent to the game object instance of the script.
      * It can be used to take action on the input, e.g. move the instance according to the input.
      *
-     * For an instance to obtain user input, it must first acquire input focuse through the message `acquire_input_focus`.
+     * For an instance to obtain user input, it must first acquire input focus through the message `acquire_input_focus`.
      * See the documentation of that message for more information.
      *
      * The `action` parameter is a table containing data about the input mapped to the `action_id`.

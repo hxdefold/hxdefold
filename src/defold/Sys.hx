@@ -12,6 +12,18 @@ import defold.types.util.LuaArray;
 @:native("_G.sys")
 extern final class Sys {
 	/**
+	 * Pauses updates and rendering until input arrives. The engine resumes for
+	 * `cooldown` seconds after each input, or one frame when the cooldown is zero.
+	 * Main-thread callbacks also pause. Non-streaming sounds can continue on threaded systems.
+	**/
+	@:native('set_engine_throttle')
+	static function setEngineThrottle(enable:Bool, cooldown:Float = 0):Void;
+
+	/** Enables or disables rendering. Disabling it leaves the back buffer intact. **/
+	@:native('set_render_enabled')
+	static function setRenderEnabled(enable:Bool):Void;
+
+	/**
 	 * Exits application.
 	 *
 	 * Terminates the game application and reports the specified `code` to the OS.
@@ -79,6 +91,7 @@ extern final class Sys {
 	/**
 	 * The path from which the application is run.
 	 *
+	 * A Lua error is raised on failure.
 	 * @return path to application executable
 	**/
 	@:pure
@@ -128,6 +141,14 @@ extern final class Sys {
 	static function getConfigNumber(key:String, ?defaultValue:Float):Null<Float>;
 
 	/**
+	 * Reads an integer setting from game.project as a boolean. Zero means false.
+	 * Missing keys use the supplied default, which defaults to false.
+	**/
+	@:pure
+	@:native('get_config_boolean')
+	static function getConfigBoolean(key:String, defaultValue:Bool = false):Bool;
+
+	/**
 	 * Returns the current network connectivity status on mobile platforms.
 	 *
 	 * On desktop, this function always return `NETWORK_CONNECTED`.
@@ -157,10 +178,12 @@ extern final class Sys {
 	/**
 	 * Gets the save-file path.
 	 *
-	 * The save-file path is operating system specific and is typically located under the users home directory.
+	 * The save-file path depends on the operating system and is typically under the user's home directory.
+	 * Set `DM_SAVE_HOME` to override the default application support path.
 	 *
 	 * @param applicationId user defined id of the application, which helps define the location of the save-file
 	 * @param fileName file-name to get path for
+	 * A Lua error is raised on failure.
 	 * @return path to save-file
 	**/
 	@:native('get_save_file')
@@ -182,6 +205,7 @@ extern final class Sys {
 	 * If the file exists, it must have been created by `Sys.save` to be loaded.
 	 *
 	 * @param filename file to read from
+	 * A Lua error is raised on failure.
 	 * @return loaded lua table, which is empty if the file could not be found
 	**/
 	static function load(filename:String):lua.Table.AnyTable;
@@ -231,8 +255,7 @@ extern final class Sys {
 	 *
 	 * The table can later be loaded by `sys.load`.
 	 * Use `sys.get_save_file` to obtain a valid location for the file.
-	 * Internally, this function uses a workspace buffer sized output file sized 512kb.
-	 * This size reflects the output file size which must not exceed this limit.
+	 * The engine allocates a larger serialization buffer when the table exceeds the default workspace size.
 	 * Additionally, the total number of rows that any one table may contain is limited to 65536
 	 * (i.e. a 16 bit range). When tables are used to represent arrays, the values of
 	 * keys are permitted to fall within a 32 bit range, supporting sparse arrays, however
@@ -240,7 +263,7 @@ extern final class Sys {
 	 *
 	 * @param filename file to write to
 	 * @param table lua table to save
-	 * @return a boolean indicating if the table could be saved or not
+	 * @return true on success. A Lua error is raised on failure.
 	**/
 	static function save(filename:String, table:lua.Table.AnyTable):Bool;
 
@@ -261,9 +284,10 @@ extern final class Sys {
 	static function setErrorHandler(errorHandler:ErrorHandlerCallback):Void;
 
 	/**
-	 * The buffer can later deserialized by `sys.deserialize()`. This method has all the same limitations as `sys.save()`.
+	 * The buffer can later be deserialized by `sys.deserialize()`. This method has all the same limitations as `sys.save()`.
 	 *
 	 * @param buffer lua table to serialize
+	 * A Lua error is raised on failure.
 	 * @return serialized data buffer
 	**/
 	@:pure
@@ -273,6 +297,7 @@ extern final class Sys {
 	 * Deserializes buffer into a lua table.
 	 *
 	 * @param buffer buffer to deserialize from
+	 * A Lua error is raised on failure.
 	 * @return lua table with deserialized data
 	**/
 	@:pure

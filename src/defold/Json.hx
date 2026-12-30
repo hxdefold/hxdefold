@@ -22,7 +22,7 @@ extern final class Json {
 	 * Encode a lua table to a JSON string. A Lua error is raised for syntax errors.
 	 *
 	 * @param tbl lua table to encode
-	 * @param options table with decode options
+	 * @param options table with encode options
 	 * @return encoded json
 	**/
 	@:pure
@@ -33,7 +33,7 @@ typedef JsonEncodingOptions = {
 	/**
 	 * Whether to decode a JSON null value as json.null or nil (default is nil)
 	 *
-	 * This is currentlu omitted on purpose, since in Haxe we only want to work with the native null.
+	 * This is currently omitted on purpose, since in Haxe we only want to work with the native null.
 	**/
 	// var decode_null_as_userdata:Bool;
 }
